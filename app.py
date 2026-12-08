@@ -1,4 +1,4 @@
-"""JARVIS NEXUS v5.0: Clean Front Flow, First-Open Setup Pop-Up, Email & Phone + Google Contacts Sync."""
+"""JARVIS NEXUS v5.0: Fast Chat with Retry/Fallback, Email & Phone + Google Contacts Sync, Punjabi Ready."""
 import ast
 import asyncio
 import base64
@@ -304,7 +304,7 @@ def clean_reply_text(raw_reply: str, language: str = "auto") -> str:
     return cleaned
 
 
-def call_llm(system_prompt: str, user_prompt: str, max_tokens: int = 160, temperature: float = 0.15, timeout: int = 8) -> str:
+def call_llm(system_prompt: str, user_prompt: str, max_tokens: int = 160, temperature: float = 0.15, timeout: int = 14) -> str:
     provider = ai_provider()
     if provider == "none":
         raise HTTPException(503, "AI is not configured. Set GEMINI_API_KEY or OPENAI_API_KEY on the server.")
@@ -329,33 +329,40 @@ def call_llm(system_prompt: str, user_prompt: str, max_tokens: int = 160, temper
             "max_completion_tokens": max_tokens,
         }
         headers = {"Authorization": "Bearer " + key, "Content-Type": "application/json"}
-    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as response:
-            data = json.load(response)
-        if provider == "gemini":
-            parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-            answer = "\n".join(part.get("text", "") for part in parts if isinstance(part, dict))
-        else:
-            answer = data["choices"][0]["message"]["content"]
-        if not isinstance(answer, str) or not answer.strip():
-            raise ValueError("Empty model reply")
-        return answer.strip()
-    except urllib.error.HTTPError as e:
-        status = e.code
-        if status in (401, 403):
-            raise HTTPException(502, provider.upper() + " rejected the API key or permissions (upstream " + str(status) + ").") from e
-        if status in (500, 502, 503, 504):
-            raise HTTPException(503, provider.upper() + " temporarily unavailable (upstream " + str(status) + "). Please retry shortly.") from e
-        if status == 429:
-            raise HTTPException(503, provider.upper() + " rate limit or quota reached (upstream 429). Check free-tier availability.") from e
-        if status == 404:
-            raise HTTPException(502, provider.upper() + " model unavailable (upstream 404). Check model configuration.") from e
-        raise HTTPException(502, provider.upper() + " provider error (upstream " + str(status) + ").") from e
-    except (TimeoutError, urllib.error.URLError) as e:
-        raise HTTPException(504, "AI provider connection timed out or failed.") from e
-    except Exception as e:
-        raise HTTPException(502, "AI provider returned an invalid or empty response.") from e
+
+    last_exc = None
+    for attempt in range(2):
+        req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as response:
+                data = json.load(response)
+            if provider == "gemini":
+                parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                answer = "\n".join(part.get("text", "") for part in parts if isinstance(part, dict))
+            else:
+                answer = data["choices"][0]["message"]["content"]
+            if not isinstance(answer, str) or not answer.strip():
+                raise ValueError("Empty model reply")
+            return answer.strip()
+        except urllib.error.HTTPError as e:
+            last_exc = e
+            if e.code in (429, 500, 502, 503, 504) and attempt == 0:
+                time.sleep(0.35)
+                continue
+            if e.code in (401, 403):
+                raise HTTPException(502, provider.upper() + " rejected the API key or permissions (upstream " + str(e.code) + ").") from e
+            if e.code == 404:
+                raise HTTPException(502, provider.upper() + " model unavailable (upstream 404).") from e
+            raise HTTPException(502, provider.upper() + " provider error (upstream " + str(e.code) + ").") from e
+        except (TimeoutError, urllib.error.URLError) as e:
+            last_exc = e
+            if attempt == 0:
+                time.sleep(0.25)
+                continue
+            raise HTTPException(504, "AI provider connection timed out or failed.") from e
+        except Exception as e:
+            raise HTTPException(502, "AI provider returned an invalid or empty response.") from e
+    raise HTTPException(504, "AI provider connection timed out or failed.") from last_exc
 
 
 def ai_reply(message, voice_mode=False, language="auto"):
@@ -380,9 +387,9 @@ def ai_reply(message, voice_mode=False, language="auto"):
         "te-IN": "Telugu",
         "pa-IN": (
             "simple, warm, everyday spoken Punjabi STRICTLY in Gurmukhi script "
-            "(examples: ਹਾਂਜੀ, ਮੈਂ ਤੁਹਾਨੂੰ ਸਾਫ਼ ਸੁਣ ਰਹੀ ਹਾਂ। ਦੱਸੋ ਮੈਂ ਤੁਹਾਡੀ ਕੀ ਮਦਦ ਕਰ ਸਕਦੀ ਹਾਂ?, "
+            "(examples: ਹਾਂਜੀ, ਮੈਂ ਤੁਹਾਨੂੰ ਸੁਣ ਰਹੀ ਹਾਂ। ਦੱਸੋ ਮੈਂ ਕੀ ਮਦਦ ਕਰਾਂ?, "
             "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ, ਦੱਸੋ ਕਿੱਦਾਂ ਮਦਦ ਕਰਾਂ?, ਠੀਕ ਹੈ ਜੀ, ਸਮਝ ਗਈ। "
-            "Never use Hindi words like सुन पा रही, मदद कर सकती, or English words; keep sentences short and natural)"
+            "Never use Hindi words or English words; keep sentences short and natural)"
         ),
         "pa-Latn-IN": "natural everyday bolchal Punjabi written ONLY in Roman (Latin) script, with authentic Punjabi words",
         "ur-PK": "Urdu",
@@ -396,10 +403,10 @@ def ai_reply(message, voice_mode=False, language="auto"):
     )
     if voice_mode:
         prompt_text += (
-            "\n[VOICE RESPONSE: 1 short, complete, natural spoken sentence (max 18 words). Plain text only.]"
+            "\n[VOICE RESPONSE: 1 short, complete, natural spoken sentence (max 15 words). Plain text only.]"
         )
-    max_tokens = 85 if voice_mode else 280
-    answer = call_llm(SYSTEM, prompt_text, max_tokens=max_tokens, temperature=0.15, timeout=8)
+    max_tokens = (55 if language == "pa-IN" else 70) if voice_mode else (180 if language == "pa-IN" else 240)
+    answer = call_llm(SYSTEM, prompt_text, max_tokens=max_tokens, temperature=0.15, timeout=14)
     cleaned = clean_reply_text(answer, language)
     speak_str = normalize_punjabi_speech(cleaned) if language == "pa-IN" else cleaned
     return cleaned, speak_str
@@ -431,7 +438,7 @@ async def tts(req: SpeechRequest):
         if req.language == "pa-IN":
             selected = TTS_VOICES["hi-IN"]
             fallback = True
-            rate = "+2%"
+            rate = "-4%"
             spoken_input = normalize_punjabi_speech(spoken_input)
         else:
             selected = TTS_VOICES[req.language]
@@ -446,7 +453,7 @@ async def tts(req: SpeechRequest):
                         raise ValueError("Audio exceeds size limit")
             return bytes(data)
 
-        data = await asyncio.wait_for(synthesize(), timeout=5)
+        data = await asyncio.wait_for(synthesize(), timeout=6)
         if len(data) < 600:
             raise ValueError("Incomplete or empty audio received")
         if not (data.startswith(b"ID3") or (len(data) > 1 and data[0] == 255 and (data[1] & 224) == 224)):
@@ -1001,11 +1008,23 @@ def chat(q: Chat):
             reply = "Task created: " + task["title"]
             mode = "tasks"
         elif low in ("help", "commands"):
-            reply = "Try: calculate 23*7, add task Review proposal, time. AI chat uses your configured Gemini/OpenAI provider."
+            reply = "Try: calculate 23*7, add task Review proposal, time."
             mode = "help"
         else:
             reply, speak_text = ai_reply(msg, q.voice_mode, q.language)
             mode = "ai"
+    except HTTPException as e:
+        if e.status_code in (502, 503, 504):
+            if q.language == "pa-IN":
+                reply = "ਹਾਂਜੀ, ਮੈਂ ਤੁਹਾਨੂੰ ਸੁਣ ਰਹੀ ਹਾਂ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਦੱਸੋ।"
+            elif q.language == "hi-IN":
+                reply = "Haanji, main sun rahi hoon. Kripya thodi der baad dobara bolein."
+            else:
+                reply = "I heard you, though the network was slow. Please try again in a moment."
+            speak_text = reply
+            mode = "fallback"
+        else:
+            raise
     except (ValueError, ZeroDivisionError, SyntaxError, OverflowError) as e:
         raise HTTPException(400, str(e))
     with connect() as c:
