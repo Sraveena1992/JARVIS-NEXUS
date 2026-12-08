@@ -398,6 +398,14 @@ function show(msg, who = "JARVIS") {
   $("log").scrollTop = $("log").scrollHeight;
 }
 
+function formatFriendlyError(errMsg) {
+  const raw = String(errMsg || "");
+  if (/timed out|timeout|provider|502|503|504|fetch/i.test(raw)) {
+    return "Abhi server thoda slow hai. Kripya dobara try karein.";
+  }
+  return raw || "Kuch gadbad hui hai. Dobara try karein.";
+}
+
 function openExternalSmart(url, label) {
   const a = document.createElement("a");
   a.href = url;
@@ -432,7 +440,7 @@ async function run(fn) {
   try {
     await fn();
   } catch (e) {
-    show("Error: " + e.message);
+    show(formatFriendlyError(e.message));
   }
 }
 
@@ -519,7 +527,7 @@ function isSpeakingOrBusy() {
   );
 }
 
-function queueRelisten(delay = 200) {
+function queueRelisten(delay = 180) {
   clearTimeout(relistenTimer);
   if (!continuousMode || !conversationMode || document.hidden) return;
   relistenTimer = setTimeout(() => {
@@ -567,14 +575,18 @@ function speechLanguage(text) {
 
 function chooseSpeechVoice(lang) {
   const voices = speechSynthesis.getVoices();
-  const matches = voices.filter(v => v.lang.toLowerCase() === lang.toLowerCase());
-  const candidates = matches.length
-    ? matches
-    : voices.filter(v => v.lang.toLowerCase().split("-")[0] === lang.toLowerCase().split("-")[0]);
-  return candidates.find(v => /female|swara|neerja|jenny|sonia|zira|heera|vaani|gurpreet|simran/i.test(v.name)) || candidates[0] || null;
+  const base = lang.toLowerCase().split("-")[0];
+  const exact = voices.filter(v => v.lang.toLowerCase() === lang.toLowerCase());
+  const byBase = voices.filter(v => v.lang.toLowerCase().split("-")[0] === base);
+  const pool = exact.length ? exact : byBase;
+  return (
+    pool.find(v => /punjabi|gurpreet|simran|harpreet|female|swara|neerja|jenny|sonia/i.test(v.name)) ||
+    pool[0] ||
+    null
+  );
 }
 
-function speechChunks(text, max = 180) {
+function speechChunks(text, max = 150) {
   const sentences = text.match(/[^.!?।]+[.!?।]*/g) || [text];
   const chunks = [];
   let part = "";
@@ -628,20 +640,22 @@ function browserSpeechFallback(cleaned, lang, generation) {
     queueRelisten();
     return;
   }
-  const chunks = speechChunks(cleaned);
+  const chunks = speechChunks(cleaned, 150);
   let i = 0;
   let failed = false;
   function next() {
     if (failed || generation !== speechGeneration) return;
     if (i >= chunks.length) {
       $("voiceStatus").textContent = "VOICE READY";
+      $("voiceHint").textContent = "Tap Start Listening to speak.";
       queueRelisten();
       return;
     }
     const u = new SpeechSynthesisUtterance(chunks[i++]);
     u.lang = effectiveLang;
     u.voice = selected;
-    u.rate = 1.02;
+    u.rate = effectiveLang === "pa-IN" ? 0.92 : 1.02;
+    u.pitch = 1.0;
     u.onend = next;
     u.onerror = () => {
       if (failed) return;
@@ -898,7 +912,6 @@ async function requestVideoPlayback(intent) {
 
 async function send(fromVoice = false) {
   if (voiceBusy) return;
-  const started = performance.now();
   const m = cleanTranscript($("message").value);
   if (!m) {
     if (fromVoice) queueRelisten();
@@ -928,31 +941,35 @@ async function send(fromVoice = false) {
     const callMatch = m
       .toLowerCase()
       .replace(/^(?:hey[ ,]*)?jarvis[,: ]*/i, "")
-      .match(/^(?:please\s+)?(?:connect(?:\s+(?:a|the))?\s+call|call|phone|dial)\s+(?:to\s+)?(.+)$/i);
+      .match(/^(?:please\s+)?(?:connect(?:\s+(?:a|the))?\s+call|call|phone|dial)\s+(?:to\s+)?(.+?)(?:\s+(?:karo|kro|kar\s+do|lgao|lagao))?$/i);
     if (callMatch) {
       const targetName = callMatch[1].trim();
-      try {
-        const res = await api("/api/google/contacts?q=" + encodeURIComponent(targetName));
-        if (res.contacts && res.contacts.length) {
-          const c = res.contacts[0];
-          const info = c.name + (c.phone ? " · " + c.phone : "") + (c.email ? " · " + c.email : "");
-          show("Found contact: " + info);
-          if (c.phone) {
-            const cleanPhone = c.phone.replace(/[^+\d]/g, "");
-            const a = document.createElement("a");
-            a.href = "tel:" + cleanPhone;
-            a.textContent = "📞 Tap to Call " + c.name + " (" + c.phone + ")";
-            $("log").append(a);
-            $("log").scrollTop = $("log").scrollHeight;
-          }
-          if (voice) await say("Found " + c.name + " in your contacts.");
-        } else {
-          const msg = "No contact named " + targetName + " found in Google Contacts.";
-          show(msg);
-          if (voice) await say(msg);
+      let matches = cachedContacts.filter(c =>
+        (c.name || "").toLowerCase().includes(targetName.toLowerCase()) ||
+        (c.phone || "").toLowerCase().includes(targetName.toLowerCase())
+      );
+      if (!matches.length) {
+        const res = await api("/api/google/contacts?q=" + encodeURIComponent(targetName)).catch(() => ({ contacts: [] }));
+        matches = res.contacts || [];
+      }
+      if (matches.length) {
+        const c = matches[0];
+        const info = c.name + (c.phone ? " · " + c.phone : "") + (c.email ? " · " + c.email : "");
+        show("Contact: " + info);
+        if (c.phone) {
+          const cleanPhone = c.phone.replace(/[^+\d]/g, "");
+          const a = document.createElement("a");
+          a.href = "tel:" + cleanPhone;
+          a.textContent = "📞 Call " + c.name + " (" + c.phone + ")";
+          $("log").append(a);
+          $("log").scrollTop = $("log").scrollHeight;
+          try {
+            window.location.href = "tel:" + cleanPhone;
+          } catch (e) {}
         }
-      } catch (err) {
-        const msg = "Tap Sync Profile to sync your contacts for " + targetName + ".";
+        if (voice) await say("Calling " + c.name);
+      } else {
+        const msg = targetName + " naam ka contact nahi mila.";
         show(msg);
         if (voice) await say(msg);
       }
@@ -963,16 +980,24 @@ async function send(fromVoice = false) {
       await launchApp(appMatch[1]);
       return;
     }
-    const r = await api("/api/chat", "POST", { message: m, voice_mode: fromVoice, language: $("voiceLang").value });
-    show("Reply in " + ((performance.now() - started) / 1000).toFixed(1) + " s");
+    const selectedLang = $("voiceLang").value;
+    const promptMsg =
+      selectedLang === "pa-IN"
+        ? m + " (Reply strictly in clear, natural Gurmukhi Punjabi.)"
+        : selectedLang === "pa-Latn-IN"
+        ? m + " (Reply in clear, natural Punjabi.)"
+        : m;
+    const r = await api("/api/chat", "POST", { message: promptMsg, voice_mode: fromVoice, language: selectedLang });
     show(r.reply);
     if (voice) await say(r.reply, r.speak_text);
     if (r.mode === "tasks") refreshTasks().catch(() => {});
   } catch (e) {
-    show("Error: " + e.message);
+    const friendly = formatFriendlyError(e.message);
+    $("voiceHint").textContent = friendly;
+    show(friendly);
   } finally {
     voiceBusy = false;
-    if (fromVoice && !isSpeakingOrBusy()) queueRelisten(200);
+    if (fromVoice && !isSpeakingOrBusy()) queueRelisten(180);
   }
 }
 
@@ -1077,7 +1102,6 @@ function startVoiceRecognition() {
   let wasAborted = false;
   let hadError = false;
   let endpointTimer = null;
-  const started = performance.now();
   activeRecognition = rec;
 
   const chosen = $("voiceLang").value;
@@ -1097,7 +1121,7 @@ function startVoiceRecognition() {
     if (final) {
       finalText = final;
       clearTimeout(endpointTimer);
-      endpointTimer = setTimeout(() => { try { rec.stop(); } catch (err) {} }, 220);
+      endpointTimer = setTimeout(() => { try { rec.stop(); } catch (err) {} }, 180);
       return;
     }
     clearTimeout(endpointTimer);
@@ -1105,7 +1129,7 @@ function startVoiceRecognition() {
       endpointTimer = setTimeout(() => {
         if (!finalText) finalText = lastInterim;
         try { rec.stop(); } catch (err) {}
-      }, 750);
+      }, 380);
     }
   };
   rec.onerror = e => {
@@ -1134,16 +1158,15 @@ function startVoiceRecognition() {
     if (!hadError && transcript) {
       if (isLikelyMisheardWakeWord(transcript)) {
         $("message").value = "";
-        queueRelisten(200);
+        queueRelisten(180);
         return;
       }
       $("message").value = transcript;
-      show("Heard in " + ((performance.now() - started) / 1000).toFixed(1) + " s: " + transcript);
       if (!continuousMode) conversationMode = false;
       send(true);
     } else {
       if (!continuousMode) conversationMode = false;
-      queueRelisten(300);
+      queueRelisten(250);
     }
   };
 
@@ -1191,7 +1214,7 @@ document.addEventListener("visibilitychange", () => {
     if (!setupFinished || isInstalledAppLaunch()) {
       refreshGoogleStatus().catch(() => {});
     }
-    queueRelisten(250);
+    queueRelisten(200);
   }
 });
 
