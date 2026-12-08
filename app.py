@@ -1,4 +1,4 @@
-"""JARVIS NEXUS Global: Zero-Token User Onboarding, Auto Google Contacts Sync, Fast Voice & Punjabi Ready."""
+"""JARVIS NEXUS v5.0: Clean Front Flow, First-Open Setup Pop-Up, Email & Phone + Google Contacts Sync."""
 import ast
 import asyncio
 import base64
@@ -32,11 +32,11 @@ WORKSPACE_DIR = Path(os.environ.get("JARVIS_WORKSPACE", str(ROOT / "workspace"))
 TOKEN = os.environ.get("JARVIS_TOKEN", "")
 PUBLIC_MODE = os.environ.get("JARVIS_PUBLIC_MODE", "1").strip().lower() in ("1", "true", "yes", "on")
 SESSION_SECRET = os.environ.get("JARVIS_SESSION_SECRET", "").strip() or (
-    TOKEN if len(TOKEN) >= 32 else hashlib.sha256((str(ROOT) + "|jarvis-nexus-session").encode("utf-8")).hexdigest()
+    TOKEN if len(TOKEN) >= 32 else hashlib.sha256((str(ROOT) + "|jarvis-nexus-v5").encode("utf-8")).hexdigest()
 )
 SESSION_COOKIE = "jarvis_sid"
 
-app = FastAPI(title="JARVIS NEXUS GLOBAL", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="JARVIS NEXUS v5.0", docs_url=None, redoc_url=None, openapi_url=None)
 _hits = defaultdict(deque)
 _hit_lock = threading.Lock()
 _oauth_states = {}
@@ -92,7 +92,6 @@ def get_session_id(request: Request) -> str:
     sid = _verify_sid(request.cookies.get(SESSION_COOKIE, ""))
     if sid:
         return sid
-    # Backward compatibility if user connected Google before session cookies existed
     if kv_get("google_refresh_token") or kv_get("google_access_token"):
         return "default"
     return "guest"
@@ -205,6 +204,11 @@ class FileWriteRequest(BaseModel):
     content: str = Field(max_length=50000)
 
 
+class ProfileSyncRequest(BaseModel):
+    email: str = Field(default="", max_length=160)
+    phone: str = Field(default="", max_length=40)
+
+
 OPS = {
     ast.Add: operator.add,
     ast.Sub: operator.sub,
@@ -271,7 +275,7 @@ def normalize_punjabi_speech(text: str) -> str:
 
 
 SYSTEM = (
-    "You are JARVIS NEXUS, a fast, natural, warm human-like voice assistant. "
+    "You are JARVIS NEXUS v5.0, a fast, natural, warm human-like voice assistant. "
     "Use everyday conversational bolchal. Never use stiff, translated, or bookish phrasing. "
     "Strictly follow [CONVERSATION LANGUAGE] and script. Never mix Hindi or English into Punjabi Gurmukhi replies. "
     "Never use markdown, bullets, asterisks, emojis, or tags like [[SPEAK:...]] in replies. "
@@ -537,7 +541,7 @@ def generate_document(req: DocumentRequest):
 
             d = Document()
             sec = d.sections[0]
-            sec.header.paragraphs[0].text = "JARVIS NEXUS  |  AI DOCUMENT"
+            sec.header.paragraphs[0].text = "JARVIS NEXUS v5.0  |  AI DOCUMENT"
             d.add_heading(req.title, 0)
             for typ, txt in sections:
                 if typ == "heading":
@@ -596,7 +600,7 @@ def generate_document(req: DocumentRequest):
             def footer(c, d):
                 c.setFont(font, 8)
                 c.setFillColor(colors.grey)
-                c.drawString(52, 30, "JARVIS NEXUS  |  AI-generated draft")
+                c.drawString(52, 30, "JARVIS NEXUS v5.0  |  AI-generated draft")
                 c.drawRightString(542, 30, str(d.page))
 
             doc.build(story, onFirstPage=footer, onLaterPages=footer)
@@ -611,6 +615,28 @@ def generate_document(req: DocumentRequest):
         )
     except Exception as e:
         raise HTTPException(500, "Document generation failed. Check server logs and installed document dependencies.") from e
+
+
+@app.post("/api/profile/sync", dependencies=[Depends(auth)])
+def sync_profile(req: ProfileSyncRequest, request: Request):
+    email = req.email.strip()
+    phone = re.sub(r"[^\d+\-\s()]", "", req.phone.strip())
+    if not email and not phone:
+        raise HTTPException(400, "Please enter an email ID or contact number")
+    if email:
+        user_kv_set(request, "user_email", email)
+        if not user_kv_get(request, "google_account_email"):
+            user_kv_set(request, "google_account_email", email)
+    if phone:
+        user_kv_set(request, "user_phone", phone)
+    user_kv_set(request, "onboarding_done", "1")
+    audit("profile.sync", f"{email or '-'} | {phone or '-'}")
+    return {
+        "ok": True,
+        "email": user_kv_get(request, "user_email") or user_kv_get(request, "google_account_email"),
+        "phone": user_kv_get(request, "user_phone"),
+        "synced": True,
+    }
 
 
 def google_oauth_config(request: Request):
@@ -632,7 +658,7 @@ def google_access_token(request: Request):
     refresh_tok = user_kv_get(request, "google_refresh_token")
     cid, csec, _ = google_oauth_config(request)
     if not (refresh_tok and cid and csec):
-        raise HTTPException(401, "Google account not connected. Tap Sign in with Google first.")
+        raise HTTPException(401, "Google account not connected yet.")
     body = urllib.parse.urlencode(
         {"client_id": cid, "client_secret": csec, "refresh_token": refresh_tok, "grant_type": "refresh_token"}
     ).encode("utf-8")
@@ -664,8 +690,17 @@ def _decode_jwt_email(id_token_str: str) -> str:
 def google_status(request: Request):
     cid, csec, _ = google_oauth_config(request)
     connected = bool(user_kv_get(request, "google_refresh_token") or user_kv_get(request, "google_access_token"))
-    account = user_kv_get(request, "google_account_email")
-    return {"configured": bool(cid and csec), "connected": connected, "account": account}
+    email = user_kv_get(request, "user_email") or user_kv_get(request, "google_account_email")
+    phone = user_kv_get(request, "user_phone")
+    done = bool(connected or user_kv_get(request, "onboarding_done") == "1")
+    return {
+        "configured": bool(cid and csec),
+        "connected": connected,
+        "account": email,
+        "email": email,
+        "phone": phone,
+        "onboarding_done": done,
+    }
 
 
 @app.get("/api/google/auth-url", dependencies=[Depends(auth)])
@@ -733,6 +768,9 @@ def google_callback(request: Request, code: str = "", state: str = ""):
                 email = ""
         if email:
             kv_set(f"u:{sid}:google_account_email", email)
+            if not kv_get(f"u:{sid}:user_email"):
+                kv_set(f"u:{sid}:user_email", email)
+        kv_set(f"u:{sid}:onboarding_done", "1")
         audit("google.connect", email or sid)
         resp_redir = RedirectResponse(url="/?google=connected")
         is_https = request.headers.get("x-forwarded-proto", request.url.scheme) == "https"
@@ -890,8 +928,8 @@ def health():
     provider = ai_provider()
     return {
         "ok": True,
-        "service": "jarvis-nexus-global",
-        "version": "4.9.0",
+        "service": "jarvis-nexus-v5",
+        "version": "5.0.0",
         "public_mode": PUBLIC_MODE,
         "ai_configured": provider != "none",
         "ai_provider": provider,
@@ -1010,7 +1048,7 @@ def audit_log():
 def research(q: str):
     if not q.strip() or len(q) > 120:
         raise HTTPException(400, "Query must be 1–120 characters")
-    headers = {"User-Agent": "JARVIS-NEXUS-Global/1.0 (research prototype)"}
+    headers = {"User-Agent": "JARVIS-NEXUS-v5/5.0"}
     gen_url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode(
         {"action": "query", "generator": "search", "gsrsearch": q, "gsrlimit": 5, "prop": "extracts", "exintro": 1, "explaintext": 1, "exsentences": 2, "format": "json"}
     )
@@ -1078,7 +1116,6 @@ class VideoLookup(BaseModel):
 
 @app.post("/api/video/lookup", dependencies=[Depends(auth)])
 def video_lookup(req: VideoLookup):
-    """Return a public YouTube video ID; do not download or proxy media."""
     throttle("video:global", 35, 60)
     try:
         from yt_dlp import YoutubeDL
