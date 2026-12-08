@@ -3,96 +3,114 @@
 <head>
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
-<title>JARVIS NEXUS v5.0</title>
+<title>JARVIS-AI | NEXUS v5.0</title>
 <link href="/manifest.webmanifest" rel="manifest"/>
-<meta content="#07111e" name="theme-color"/>
+<meta content="#020914" name="theme-color"/>
 <link href="/icon-192.png" rel="apple-touch-icon"/>
 <link href="/icon-192.png" rel="icon" type="image/png"/>
 <style>
-:root{color-scheme:dark;--cyan:#29d8ff;--amber:#f59e0b;--bg:#07111e;--panel:#0d1c2e;--border:#1b3b5c;font-family:"Segoe UI",Arial,sans-serif;font-size:16px;color:#e6f4ff;background:var(--bg)}
+:root{color-scheme:dark;--electric:#00cfff;--amber:#ff8c13;font-family:"Segoe UI",Arial,sans-serif;font-size:16px;color:#d8f7ff;background:#020914}
 *{box-sizing:border-box}
-html{scroll-padding-top:76px}
-body{margin:0;min-height:100dvh;background:linear-gradient(180deg,#091627 0%,#060e18 100%)}
+html{scroll-padding-top:78px}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 55% 32%,#092747 0%,#010816 58%,#01040c 100%)}
 .hidden{display:none!important}
 button,input,textarea,select{font:inherit}
-button{cursor:pointer;background:#122840;color:#e8f6ff;border:1px solid #285680;border-radius:10px;padding:10px 12px;transition:background .15s ease,border-color .15s ease,transform .1s ease}
-button:hover,button:focus-visible{background:#19395a;border-color:var(--cyan);outline:none}
-button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
-button:active{transform:scale(.98)}
+button{cursor:pointer;background:linear-gradient(160deg,#0b3553,#051429);color:#c9f7ff;border:1px solid #1685a8;border-radius:10px;padding:9px 11px;box-shadow:inset 0 0 15px #00caff23;transition:transform .12s ease,box-shadow .18s ease,border-color .18s ease}
+button:hover,button:focus-visible{border-color:#62f4ff;box-shadow:0 0 16px #00dfff66;background:#10516b;outline:none}
+button:focus-visible{outline:2px solid #ff9a2b;outline-offset:2px}
+button:active{transform:scale(.97)}
 button:disabled{opacity:.45;cursor:not-allowed}
-input,textarea,select{background:#091524;border:1px solid #25486b;color:#eef8ff;border-radius:9px;padding:10px;width:100%;min-width:0}
+input,textarea,select{background:#041627;border:1px solid #19526b;color:#d9faff;border-radius:8px;padding:9px;width:100%;min-width:0}
 textarea{min-height:72px;resize:vertical}
-input:focus,textarea:focus,select:focus{outline:none;border-color:var(--cyan)}
-small,.muted{font-size:12px;color:#93b4ce}
-a{color:#67e2ff}
+input:focus,textarea:focus,select:focus{outline:1px solid #2de5ff}
+small,.muted{font-size:12px;color:#8db8c9}
+a{color:#7deeff}
 
-header{position:sticky;top:0;z-index:990;min-height:68px;border-bottom:1px solid var(--border);background:#081423f2;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:12px}
+header{position:sticky;top:0;z-index:990;min-height:72px;border-bottom:2px solid #11caff;background:linear-gradient(95deg,#03152b,#010712 45%,#051527);display:flex;align-items:center;justify-content:space-between;padding:8px 18px;gap:12px;box-shadow:0 3px 25px #02caff45}
 header .logo{display:flex;gap:10px;align-items:center}
-.logo-icon{border:1px solid var(--cyan);border-radius:50%;width:44px;height:44px;overflow:hidden;flex-shrink:0}
+.logo-icon{border:2px solid #14d9ff;border-radius:50%;width:50px;height:50px;overflow:hidden;flex-shrink:0;box-shadow:0 0 18px #00d8ff77}
 .logo-icon img{width:100%;height:100%;object-fit:contain;display:block}
-header h1{font-size:20px;letter-spacing:.6px;margin:0;color:#f2faff}
-header small{font-size:11px;color:var(--cyan);font-weight:700;display:block}
+header h1{font-size:22px;letter-spacing:1px;margin:0;color:#e8faff;text-shadow:0 0 15px #00aaff}
+header small{letter-spacing:1px;font-size:11px;color:#00dcff;font-weight:800;display:block}
 .header-actions{display:flex;align-items:center;gap:8px}
-.pill{border:1px solid #1e6b52;border-radius:20px;padding:6px 11px;color:#6ef7b2;font-size:12px;white-space:nowrap;background:#09211b}
+.pill{border:1px solid #168653;border-radius:25px;padding:6px 11px;color:#60ff96;font-size:12px;white-space:nowrap}
 
-.layout{max-width:1680px;margin:auto;padding:12px;display:grid;grid-template-columns:220px minmax(0,1fr) 300px;gap:12px;align-items:start}
-.panel{border:1px solid var(--border);border-radius:12px;background:var(--panel);padding:13px;margin-bottom:11px;scroll-margin-top:82px}
-.panel h2{font-size:13px;margin:0 0 10px;color:#bfeaff;text-transform:uppercase;letter-spacing:.7px}
+.layout{max-width:1900px;margin:auto;padding:12px;display:grid;grid-template-columns:clamp(215px,15.5vw,255px) minmax(0,1fr) clamp(260px,18.5vw,320px);gap:13px;align-items:start}
+.panel{border:1px solid #05b8ed;border-radius:12px;background:linear-gradient(160deg,#05192d,#010b1b);box-shadow:inset 0 0 18px #00bfff12,0 0 12px #00bfff15;position:relative;padding:12px;margin-bottom:11px;scroll-margin-top:86px}
+.panel:before{content:'';position:absolute;top:-1px;left:12px;width:45px;height:2px;background:linear-gradient(90deg,#ff981f,#44f3ff);box-shadow:0 0 12px #00dfff}
+.panel h2{font-size:14px;margin:0 0 10px;color:#b9f8ff;text-transform:uppercase;letter-spacing:.6px}
 
-.sidebar{position:sticky;top:82px;min-width:0}
-.navbtn{display:block;width:100%;border:0;border-bottom:1px solid #162e47;border-radius:8px;text-align:left;background:transparent;padding:10px 11px;font-size:14px}
-.navbtn.active{background:#15324e;border:1px solid var(--cyan);color:#ffffff}
-.statrow{display:flex;justify-content:space-between;border-bottom:1px solid #162f48;padding:7px 0;font-size:12px}
-.statrow span:last-child{color:#67e2ff}
-.nav-target-highlight{outline:2px solid var(--amber)!important}
+.sidebar{position:sticky;top:86px;min-width:0}
+.navbtn{display:block;width:100%;border:0;border-bottom:1px solid #0a3650;border-radius:6px;text-align:left;background:transparent;padding:11px;font-size:14px;min-height:42px}
+.navbtn.active{border:1px solid #32eaff;background:linear-gradient(90deg,#09517d,#07334f);box-shadow:0 0 18px #00cfff77}
+.statrow{display:flex;justify-content:space-between;border-bottom:1px solid #174157;padding:7px 0;font-size:12px}
+.statrow span:last-child{color:#70f2d4}
+.nav-target-highlight{outline:3px solid #47eeff!important;outline-offset:2px;box-shadow:0 0 28px #00dfff88!important}
 
-.voice-box{background:linear-gradient(135deg,#10263f,#0b192b);border-color:#265b87}
-.voice-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
-.voice-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
-#mic{flex:1;min-width:210px;min-height:54px;border-radius:12px;background:linear-gradient(135deg,#0c7490,#0891b2);border:1px solid #5ce6ff;color:#fff;font-weight:700;font-size:15px}
-#mic[aria-pressed="true"]{background:linear-gradient(135deg,#be123c,#e11d48);border-color:#fda4af}
-.voice-controls select{width:auto;min-width:190px;min-height:44px}
+.hero{padding:0;overflow:hidden}
+.hero-art{height:185px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#0b3b65 0%,#031223 70%);overflow:hidden}
+.reference-hero-image{width:auto;max-width:min(100%,950px);height:100%;max-height:185px;object-fit:contain;display:block}
+.hero .core-wrap{position:absolute;left:50%;top:20%;transform:translateX(-50%);height:30px;width:30px;pointer-events:none}
+.hero-caption{text-align:center;font-size:12px;letter-spacing:1.1px;color:#8ad9f8;padding:7px;background:#041022}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
 
-.log{height:190px;overflow:auto;border:1px solid #1e3f5e;background:#060f1a;padding:12px;border-radius:9px;white-space:pre-wrap;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.reference-voice{background:radial-gradient(ellipse at 50% 100%,#09416e,#020d20 65%);border-bottom:2px solid var(--amber)}
+.voice-dock{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:4px}
+.voice-status{font-size:12px;color:#8cf4ff;max-width:340px;line-height:1.45}
+.mic-cluster{display:flex;align-items:center;justify-content:center;gap:12px;flex:1;min-width:220px}
+#mic{min-width:205px;min-height:58px;border:2px solid #21e7ff;border-radius:60px;background:radial-gradient(#0e8ed2,#07345d);box-shadow:0 0 24px #00bfff80;font-weight:700;font-size:15px}
+#mic[aria-pressed="true"]{background:linear-gradient(110deg,#b51b55,#ff5577);box-shadow:0 0 22px #ff457eaa}
+.voice-wave{height:44px;display:flex;align-items:center;justify-content:center;gap:3px;min-width:56px}
+.voice-wave i{display:block;width:4px;height:12px;border-radius:9px;background:linear-gradient(#8affff,#00aaff);animation:jarvis-wave .8s ease-in-out infinite alternate}
+.voice-wave i:nth-child(2n){animation-duration:.6s}
+.voice-wave i:nth-child(3n){animation-duration:1.05s}
+@keyframes jarvis-wave{from{transform:scaleY(.35);opacity:.5}to{transform:scaleY(2.1);opacity:1}}
+.voice-dock select{width:auto;max-width:220px;font-size:13px;min-height:44px}
+
+.log{height:185px;overflow:auto;border:1px solid #156886;background:#020c19;padding:12px;border-radius:8px;white-space:pre-wrap;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
 .message{margin-bottom:10px}
-.message b{color:#5ce6ff}
-.message a{display:inline-block;margin:5px 0;padding:7px 10px;border:1px solid var(--cyan);border-radius:8px;background:#0b2338;text-decoration:none}
-.bar{display:flex;gap:8px;margin-top:8px;align-items:center}
+.message b{color:#6eefff}
+.message a{display:inline-block;margin:5px 0;padding:7px 10px;border:1px solid #21d9ee;border-radius:8px;background:#052238;text-decoration:none}
+.bar{display:flex;gap:7px;margin-top:8px;align-items:center}
 .bar>input{flex:1}
 .bar button{white-space:nowrap}
-.primary{background:linear-gradient(135deg,#09738f,#07a3c7);border-color:#5ce6ff;color:#fff;font-weight:700}
-.quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.primary{background:linear-gradient(100deg,#087e9c,#00bfe8);color:#fff;font-weight:700}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
 .quick button{font-size:12px}
-.jarvis-doc-tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
-.jarvis-doc-tools button{font-size:12px}
+.jarvis-doc-tools{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.jarvis-doc-tools button{font-size:12px;min-height:40px}
 
-.actionbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.actionbar button{font-size:13px;font-weight:600;min-height:62px;line-height:1.25;padding:8px 6px}
-.actionbar button .action-icon{display:block;font-size:20px;margin-bottom:3px}
+.actionbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:4px 0}
+.actionbar button{font-size:14px;font-weight:650;min-height:68px;line-height:1.25;padding:8px 6px}
+.actionbar button .action-icon{display:block;font-size:22px;line-height:1.2;margin-bottom:4px}
 
-.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-.summary div{padding:9px 4px;border:1px solid #21496e;text-align:center;border-radius:8px;font-size:11px;color:#93d7f2;background:#081422}
-.summary strong{display:block;font-size:19px;color:#fff}
-.scrollbox{max-height:180px;overflow:auto;margin-top:8px}
-.row{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #16304a;font-size:12px}
+.right .panel{padding:12px}
+.right .panel h2{font-size:13px}
+.quicklinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.quicklinks button{font-size:12px;min-height:42px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.summary div{padding:9px 4px;border:1px solid #1c7899;text-align:center;border-radius:6px;font-size:11px;color:#80eaff}
+.summary strong{display:block;font-size:20px;color:#fff}
+.scrollbox{max-height:185px;overflow:auto;margin-top:6px}
+.row{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid #16445a;font-size:12px}
 .row span{flex:1}
 .row button{padding:5px 8px;font-size:11px}
 
-.modal-backdrop{position:fixed;inset:0;z-index:2000;background:#02070fd9;backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:14px}
-.modal-card{width:100%;max-width:440px;background:#0d1d30;border:1px solid var(--cyan);border-radius:14px;padding:18px;box-shadow:0 16px 48px #000000aa}
-.modal-card h2{margin:0 0 6px;font-size:18px;color:#fff}
-.modal-field{margin-top:10px}
-.modal-field label{display:block;font-size:12px;color:#b8dcf5;margin-bottom:4px}
-.modal-actions{display:flex;flex-direction:column;gap:8px;margin-top:14px}
-.modal-subrow{display:flex;gap:8px}
-.modal-subrow button{flex:1;font-size:13px}
+.modal-backdrop{position:fixed;inset:0;z-index:2000;background:#010712e0;backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}
+.modal-card{width:100%;max-width:410px;background:linear-gradient(160deg,#07213b,#020d1d);border:2px solid #21e7ff;border-radius:16px;padding:22px;box-shadow:0 0 36px #00cfff55}
+.modal-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.modal-head img{width:40px;height:40px;border-radius:50%;border:1px solid #21e7ff}
+.modal-card h2{margin:0;font-size:18px;color:#fff}
+.modal-field{margin-top:12px}
+.modal-field label{display:block;font-size:13px;color:#b8f4ff;margin-bottom:5px;font-weight:600}
+.modal-single-btn{width:100%;margin-top:16px;min-height:52px;font-size:16px;font-weight:700;border-radius:12px;background:linear-gradient(100deg,#087e9c,#00bfe8);border:1px solid #7ef4ff;color:#fff;box-shadow:0 0 22px #00cfff66}
 
 .nexus-mobile-bar{display:none}
 .nexus-install{display:none}
 
-@media(max-width:1180px){
- .layout{grid-template-columns:190px minmax(0,1fr)}
- .right{grid-column:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:1200px){
+ .layout{grid-template-columns:195px minmax(0,1fr)}
+ .right{grid-column:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  .right .panel{margin:0}
 }
 
@@ -101,104 +119,126 @@ header small{font-size:11px;color:var(--cyan);font-weight:700;display:block}
  button,input,textarea,select{max-width:100%;touch-action:manipulation}
  button{min-height:46px}
  input,textarea,select{font-size:16px!important}
- header{min-height:60px;padding:8px 12px}
- .logo-icon{width:38px;height:38px}
- header h1{font-size:18px}
- header .pill{font-size:11px;padding:5px 9px}
+ header{min-height:64px;padding:8px 12px;gap:8px}
+ .logo-icon{width:42px;height:42px}
+ header h1{font-size:19px}
+ header small{font-size:10px}
+ header .pill{font-size:11px;padding:6px 10px}
  .layout{display:flex;flex-direction:column;gap:8px;padding:8px}
  .layout>main,.layout>.right,.layout>.sidebar{width:100%;min-width:0}
  .layout>main{order:1}
  .layout>.right{order:2;display:flex;flex-direction:column;gap:8px}
  .layout>.sidebar,#desktopPanel,#auditpanel{display:none}
- #mic{width:100%}
- .voice-controls select{width:100%}
+ .hero-art{height:130px;max-height:130px}
+ .reference-hero-image{max-height:130px}
+ .hero-caption{font-size:10px;letter-spacing:.3px;padding:6px}
+ .mic-cluster{width:100%;flex-wrap:wrap;gap:8px}
+ #mic{width:100%;min-width:0;min-height:58px;font-size:16px}
+ .voice-dock select{width:100%;max-width:100%}
+ .voice-wave{display:none}
  .bar{flex-wrap:wrap}
  .bar>input{flex-basis:100%}
  .bar button{flex:1}
  .actionbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- .jarvis-doc-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .actionbar button{min-height:60px;font-size:14px}
+ .actionbar button .action-icon{font-size:20px;margin-bottom:2px}
+ .right .quicklinks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .jarvis-doc-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .nexus-install{display:block;width:100%;margin:0 0 8px}
- .nexus-mobile-bar{position:fixed;z-index:1000;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#071220fa;border-top:1px solid #24537d;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
- .nexus-mobile-bar button{padding:8px 4px;font-size:12px;min-height:44px;border-radius:8px;font-weight:600}
- .nexus-mobile-bar button.active{border-color:var(--amber);color:#fcd34d;background:#132b45}
+ .nexus-mobile-bar{position:fixed;z-index:1000;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#020b19f8;border-top:1px solid #22c7e9;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+ .nexus-mobile-bar button{padding:8px 4px;font-size:12px;min-height:46px;border-radius:8px;font-weight:600}
+ .nexus-mobile-bar button.active{border-color:#ff981f;color:#ffcb91;background:#092a47}
 }
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">
-    <div class="logo-icon"><img alt="JARVIS NEXUS logo" height="44" src="/jarvis-nexus-logo.png" width="44"/></div>
+    <div class="logo-icon"><img alt="JARVIS-AI logo" height="50" src="/jarvis-nexus-logo.png" width="50"/></div>
     <div><h1>JARVIS-AI</h1><small>NEXUS v5.0</small></div>
   </div>
   <div class="header-actions">
-    <button id="openSetupModalBtn" type="button">⚙ Sync Setup</button>
+    <button id="openSetupModalBtn" type="button">👤 Sync Profile</button>
     <span class="pill" id="status">● Connecting</span>
   </div>
 </header>
 
 <nav aria-label="Mobile navigation" class="nexus-mobile-bar">
-  <button class="active" data-go="voiceDock" type="button">🎙 Voice</button>
-  <button data-go="chat" type="button">💬 Chat</button>
+  <button class="active" data-go="voiceDock" type="button">🎙 Voice &amp; AI</button>
   <button data-go="quickActionsPanel" type="button">⚡ Apps</button>
+  <button data-go="taskpanel" type="button">☑ Tasks</button>
   <button data-go="googlePanel" type="button">👤 Contacts</button>
 </nav>
 
 <div class="modal-backdrop hidden" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupModalTitle">
   <div class="modal-card">
-    <h2 id="setupModalTitle">JARVIS NEXUS v5.0 — Quick Setup &amp; Sync</h2>
-    <div class="muted" id="setupModalSub">Enter your Email ID and Contact Number or link Google to sync contacts automatically.</div>
+    <div class="modal-head">
+      <img alt="JARVIS logo" src="/jarvis-nexus-logo.png"/>
+      <div>
+        <h2 id="setupModalTitle">JARVIS Contacts Sync</h2>
+        <div class="muted">Apna Email aur Mobile Number daalein — contacts apne aap sync ho jayenge</div>
+      </div>
+    </div>
     <div class="modal-field">
       <label for="setupEmail">Email ID</label>
-      <input id="setupEmail" type="email" placeholder="name@gmail.com" autocomplete="email"/>
+      <input id="setupEmail" type="email" placeholder="example@gmail.com" autocomplete="email"/>
     </div>
     <div class="modal-field">
       <label for="setupPhone">Contact Number</label>
       <input id="setupPhone" type="tel" placeholder="+91 98XXX XXXXX" autocomplete="tel"/>
     </div>
-    <div class="modal-actions">
-      <button class="primary" id="saveEmailPhoneSyncBtn" type="button">✓ Save Email &amp; Number + Sync</button>
-      <div class="modal-subrow">
-        <button id="modalGoogleSyncBtn" type="button">Google Contacts Sync</button>
-        <button id="closeSetupModalBtn" type="button">Continue to App</button>
-      </div>
-    </div>
-    <div class="muted" id="setupModalMsg" style="margin-top:8px"></div>
+    <button class="modal-single-btn" id="singleSyncBtn" type="button">✓ Save &amp; Sync Contacts</button>
+    <div class="muted" id="setupModalMsg" style="margin-top:10px;text-align:center"></div>
   </div>
 </div>
 
 <div class="layout">
   <aside class="sidebar">
     <section class="panel">
-      <button class="navbtn active" data-go="voiceDock">🎙 Voice &amp; AI</button>
-      <button class="navbtn" data-go="chat">💬 AI Chat</button>
+      <button class="navbtn active" data-go="home">⌂ Command Center</button>
+      <button class="navbtn" data-go="voiceDock">♩ Voice Mode</button>
+      <button class="navbtn" data-go="chat">▣ AI Chat</button>
       <button class="navbtn" data-go="quickActionsPanel">⚡ Quick Apps</button>
-      <button class="navbtn" data-go="googlePanel">👤 Contacts &amp; Mail</button>
-      <button class="navbtn" data-go="taskpanel">☑ Tasks</button>
-      <button class="navbtn" data-go="reminderPanel">⏰ Reminders</button>
-      <button class="navbtn" data-go="researchPanel">🔎 Research</button>
-      <button class="navbtn" data-go="files">📁 Notes &amp; Files</button>
-      <button class="navbtn" data-go="auditpanel">📋 Activity Logs</button>
+      <button class="navbtn" data-go="researchPanel">◎ Web &amp; Research</button>
+      <button class="navbtn" data-go="files">▱ Files &amp; Workspace</button>
+      <button class="navbtn" data-go="taskpanel">☑ Tasks &amp; Projects</button>
+      <button class="navbtn" data-go="reminderPanel">◷ Reminders &amp; Schedule</button>
+      <button class="navbtn" data-go="googlePanel">✉ Gmail &amp; Contacts</button>
+      <button class="navbtn" data-go="auditpanel">⚙ Activity Logs</button>
     </section>
     <section class="panel">
-      <h2>System Status</h2>
+      <h2>JARVIS Status</h2>
       <div class="statrow"><span>Build</span><span>NEXUS v5.0</span></div>
       <div class="statrow"><span>Backend</span><span id="backendState">Checking</span></div>
-      <div class="statrow"><span>AI Engine</span><span id="aiState">Checking</span></div>
-      <div class="statrow"><span>Contacts Sync</span><span id="googleState">Pending</span></div>
+      <div class="statrow"><span>AI model</span><span id="aiState">Checking</span></div>
+      <div class="statrow"><span>Contacts sync</span><span id="googleState">Pending</span></div>
     </section>
   </aside>
 
   <main id="home">
-    <button class="nexus-install hidden" id="installPwaBtn" type="button">📲 Install JARVIS App</button>
+    <button class="nexus-install hidden" id="installPwaBtn" type="button">📲 Install JARVIS App on Phone</button>
 
-    <section class="panel voice-box" id="voiceDock">
-      <div class="voice-top">
-        <h2>Voice Assistant</h2>
-        <span class="muted" id="profileBadge">Email &amp; phone not set</span>
+    <section class="panel hero">
+      <div class="hero-art">
+        <img alt="JARVIS-AI NEXUS futuristic blue and orange holographic command center" class="reference-hero-image" src="/reference-hero.webp"/>
+        <span class="sr-only" id="voiceStatus">VOICE READY</span>
+        <div aria-hidden="true" class="core-wrap"></div>
       </div>
-      <div class="muted" id="voiceHint">Choose language &amp; tap Start Listening.</div>
-      <div class="voice-controls">
-        <button class="primary" id="mic" aria-pressed="false" type="button">🎙 START LISTENING</button>
+      <div class="hero-caption">✦ VOICE • AI CHAT • SEARCH • MAIL • CONTACTS • DOCS</div>
+    </section>
+
+    <section class="panel reference-voice" id="voiceDock">
+      <div class="voice-dock">
+        <div>
+          <h2>◈ 1. TAP TO SPEAK (VOICE ASSISTANT)</h2>
+          <div class="voice-status" id="voiceHint">Choose language &amp; tap Start Listening to talk hands-free.</div>
+        </div>
+        <div class="mic-cluster">
+          <div class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <button class="primary" id="mic" title="Start voice recognition" type="button">🎙 START LISTENING</button>
+          <div class="voice-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
         <select aria-label="Conversation language" id="voiceLang">
           <option value="auto">Auto · English / Hinglish</option>
           <option value="pa-IN">ਪੰਜਾਬੀ · Gurmukhi</option>
@@ -217,11 +257,11 @@ header small{font-size:11px;color:var(--cyan);font-weight:700;display:block}
       </div>
     </section>
 
-    <section class="panel" id="chat">
-      <h2>AI Chat &amp; Transcript</h2>
+    <section class="panel console" id="chat">
+      <h2>◈ 2. AI CHAT &amp; LIVE TRANSCRIPT</h2>
       <div aria-live="polite" class="log" id="log"></div>
       <div class="bar">
-        <input id="message" maxlength="4000" placeholder="Ask anything, search, play bhajan, or add a task..."/>
+        <input id="message" maxlength="4000" placeholder="Type or speak: Sat Sri Akal, search AI news, play bhajan..."/>
         <button class="primary" id="send" type="button">➤ SEND</button>
       </div>
       <div class="bar">
@@ -237,7 +277,7 @@ header small{font-size:11px;color:var(--cyan);font-weight:700;display:block}
     </section>
 
     <section class="panel" id="quickActionsPanel">
-      <h2>Quick Apps</h2>
+      <h2>◈ 3. QUICK APPS &amp; WEB ACTIONS</h2>
       <div class="actionbar">
         <button data-web="https://www.youtube.com/" data-label="YouTube" type="button"><span class="action-icon" aria-hidden="true">▶</span>YouTube</button>
         <button data-web="https://www.google.com/" data-label="Google" type="button"><span class="action-icon" aria-hidden="true">🌐</span>Google</button>
@@ -258,7 +298,7 @@ header small{font-size:11px;color:var(--cyan);font-weight:700;display:block}
 
   <aside class="right">
     <section class="panel">
-      <h2>Overview</h2>
+      <h2>◈ Today's Overview</h2>
       <div class="summary">
         <div><strong id="taskCount">—</strong>Tasks</div>
         <div><strong id="reminderCount">—</strong>Reminders</div>
@@ -267,45 +307,45 @@ header small{font-size:11px;color:var(--cyan);font-weight:700;display:block}
     </section>
 
     <section class="panel" id="googlePanel">
-      <h2>Contacts &amp; Gmail <span id="contactCountBadge" class="muted"></span></h2>
+      <h2>◈ Gmail &amp; Contacts <span id="contactCountBadge" class="muted"></span></h2>
       <div class="bar">
-        <button id="connectGoogle" type="button">Google Link</button>
-        <button id="fetchEmails" type="button">✉ Inbox</button>
-        <button data-web="https://mail.google.com/" data-label="Gmail Web" type="button">🌐 Gmail</button>
+        <button id="connectGoogle" type="button">👤 Sync Contacts</button>
+        <button id="fetchEmails" type="button">✉ Read Inbox</button>
+        <button data-web="https://mail.google.com/" data-label="Gmail Web" type="button">🌐 Open Gmail</button>
       </div>
       <div class="bar">
-        <input id="contactQuery" placeholder="Search name, email, or phone"/>
-        <button id="fetchContacts" type="button">👤 Sync</button>
+        <input id="contactQuery" placeholder="Type name, email or number to filter"/>
+        <button id="fetchContacts" type="button">🔄 Refresh</button>
       </div>
-      <div class="scrollbox muted" id="googleOutput">Use Sync Setup or tap Sync to load contacts.</div>
+      <div class="scrollbox muted" id="googleOutput">Tap Sync Contacts to load your phone &amp; Gmail contacts.</div>
     </section>
 
     <section class="panel" id="taskpanel">
-      <h2>Tasks</h2>
+      <h2>◈ Active Tasks</h2>
       <div class="bar"><input id="task" placeholder="Add a new task"/><button id="addTask" type="button">➕ Add</button></div>
       <div class="scrollbox" id="tasks"></div>
     </section>
 
-    <section class="panel">
-      <h2>Media Status</h2>
-      <p class="muted" id="mediaInfo">Say “Play Japji Sahib in YouTube” or tap Play Bhajan.</p>
+    <section class="panel media-panel">
+      <h2>▶ JARVIS Media Player</h2>
+      <p class="media-placeholder" id="mediaInfo">Say “Jarvis play Japji Sahib path in YouTube” or tap Play Bhajan.</p>
     </section>
 
     <section class="panel" id="reminderPanel">
-      <h2>Reminders</h2>
+      <h2>◈ Reminders</h2>
       <input id="remindTitle" placeholder="Reminder title"/>
-      <div class="bar"><input id="due" type="datetime-local"/><button id="remind" type="button">🔔 Set</button></div>
+      <div class="bar"><input id="due" type="datetime-local"/><button id="remind" type="button">🔔 Schedule</button></div>
       <div class="scrollbox muted" id="reminders"></div>
     </section>
 
     <section class="panel" id="researchPanel">
-      <h2>Research</h2>
+      <h2>◈ Knowledge Research</h2>
       <div class="bar"><input id="query" placeholder="Wikipedia topic"/><button id="research" type="button">🔎 Search</button></div>
       <div class="scrollbox" id="results"></div>
     </section>
 
     <section class="panel" id="files">
-      <h2>Notes &amp; Files</h2>
+      <h2>◈ Secure Notes &amp; Workspace</h2>
       <input id="filename" placeholder="notes/today.txt"/>
       <textarea id="filecontent" placeholder="Write notes here..."></textarea>
       <div class="bar"><button id="saveFile" type="button">💾 Save</button><button id="readFile" type="button">📖 Read</button><button id="listFiles" type="button">📁 List</button></div>
@@ -313,18 +353,18 @@ header small{font-size:11px;color:var(--cyan);font-weight:700;display:block}
     </section>
 
     <section class="panel" id="desktopPanel">
-      <h2>Windows Desktop Apps</h2>
+      <h2>◈ Windows Desktop Apps</h2>
       <div class="quicklinks">
         <button data-app="notepad" type="button">📝 Notepad</button>
         <button data-app="calculator" type="button">🧮 Calc</button>
         <button data-app="paint" type="button">🎨 Paint</button>
         <button data-app="explorer" type="button">📁 Explorer</button>
       </div>
-      <small>Local Windows PC only.</small>
+      <small>Works only when running locally on Windows.</small>
     </section>
 
     <section class="panel" id="auditpanel">
-      <h2>Activity Logs</h2>
+      <h2>◈ Activity Audit</h2>
       <div class="scrollbox muted" id="audit"></div>
     </section>
   </aside>
@@ -335,6 +375,7 @@ let token = sessionStorage.getItem("jarvis_token") || localStorage.getItem("jarv
 let voice = true;
 let cachedContacts = [];
 let autoSyncedOnce = false;
+let setupFinished = false;
 const $ = id => document.getElementById(id);
 
 function node(tag, text) {
@@ -395,37 +436,52 @@ async function run(fn) {
   }
 }
 
+function isInstalledAppLaunch() {
+  try {
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.matchMedia("(display-mode: fullscreen)").matches ||
+      window.navigator.standalone === true
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
 function openSetupModal() {
   $("setupModal").classList.remove("hidden");
   $("setupModalMsg").textContent = "";
 }
+
 function closeSetupModal() {
   $("setupModal").classList.add("hidden");
-  try { sessionStorage.setItem("jarvis_v5_modal_closed", "1"); } catch (e) {}
 }
 
 $("openSetupModalBtn").onclick = openSetupModal;
-$("closeSetupModalBtn").onclick = closeSetupModal;
-$("setupModal").addEventListener("click", e => {
-  if (e.target === $("setupModal")) closeSetupModal();
-});
 
-$("saveEmailPhoneSyncBtn").onclick = () => run(async () => {
+$("singleSyncBtn").onclick = () => run(async () => {
   const email = $("setupEmail").value.trim();
   const phone = $("setupPhone").value.trim();
   if (!email && !phone) {
-    $("setupModalMsg").textContent = "Enter your email ID or contact number first.";
+    $("setupModalMsg").textContent = "Kripya apna Email ID ya Contact Number daalein.";
     return;
   }
-  const res = await api("/api/profile/sync", "POST", { email, phone });
-  $("profileBadge").textContent = [res.email, res.phone].filter(Boolean).join(" · ") || "Synced";
-  $("googleState").textContent = "Synced";
-  $("setupModalMsg").textContent = "Saved and synced. Starting JARVIS...";
-  show("Profile synced: " + [res.email, res.phone].filter(Boolean).join(" · "));
+  $("singleSyncBtn").disabled = true;
+  $("setupModalMsg").textContent = "Saving & syncing contacts...";
   try {
-    await autoSyncGoogleData(false);
-  } catch (e) {}
-  setTimeout(closeSetupModal, 450);
+    await api("/api/profile/sync", "POST", { email, phone });
+    setupFinished = true;
+    const authRes = await api("/api/google/auth-url").catch(() => null);
+    if (authRes && authRes.url) {
+      location.href = authRes.url;
+      return;
+    }
+    $("googleState").textContent = "Synced";
+    closeSetupModal();
+    show("Profile & contacts sync ready.");
+  } finally {
+    $("singleSyncBtn").disabled = false;
+  }
 });
 
 async function setToken() {
@@ -561,12 +617,14 @@ function stopSpeech() {
 
 function browserSpeechFallback(cleaned, lang, generation) {
   if (!("speechSynthesis" in window)) {
+    $("voiceStatus").textContent = "TEXT READY";
     queueRelisten();
     return;
   }
   const effectiveLang = lang === "pa-IN" && !chooseSpeechVoice("pa-IN") ? "hi-IN" : lang;
   const selected = chooseSpeechVoice(effectiveLang);
   if (!selected) {
+    $("voiceStatus").textContent = "TEXT READY";
     queueRelisten();
     return;
   }
@@ -576,6 +634,7 @@ function browserSpeechFallback(cleaned, lang, generation) {
   function next() {
     if (failed || generation !== speechGeneration) return;
     if (i >= chunks.length) {
+      $("voiceStatus").textContent = "VOICE READY";
       queueRelisten();
       return;
     }
@@ -587,6 +646,7 @@ function browserSpeechFallback(cleaned, lang, generation) {
     u.onerror = () => {
       if (failed) return;
       failed = true;
+      $("voiceStatus").textContent = "TEXT READY";
       queueRelisten();
     };
     speechSynthesis.speak(u);
@@ -892,7 +952,7 @@ async function send(fromVoice = false) {
           if (voice) await say(msg);
         }
       } catch (err) {
-        const msg = "Open Sync Setup to link Google Contacts for " + targetName + ".";
+        const msg = "Tap Sync Profile to sync your contacts for " + targetName + ".";
         show(msg);
         if (voice) await say(msg);
       }
@@ -987,6 +1047,7 @@ function setListening(on) {
   $("mic").setAttribute("aria-pressed", String(on));
   $("mic").textContent = on ? "⏹ STOP LISTENING" : "🎙 START LISTENING";
   $("voiceHint").textContent = on ? "Listening... speak clearly now." : "Tap Start Listening to speak.";
+  document.querySelector(".core-wrap").classList.toggle("listening", on);
 }
 
 function startVoiceRecognition() {
@@ -1115,6 +1176,10 @@ $("mic").onclick = () => {
   startVoiceRecognition();
 };
 
+window.addEventListener("appinstalled", () => {
+  refreshGoogleStatus().catch(() => openSetupModal());
+});
+
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) {
     clearTimeout(relistenTimer);
@@ -1123,6 +1188,9 @@ document.addEventListener("visibilitychange", () => {
       activeRecognition = null;
     }
   } else {
+    if (!setupFinished || isInstalledAppLaunch()) {
+      refreshGoogleStatus().catch(() => {});
+    }
     queueRelisten(250);
   }
 });
@@ -1187,11 +1255,6 @@ $("contactQuery").addEventListener("input", () => {
 
 async function startGoogleSignIn() {
   await run(async () => {
-    const email = $("setupEmail").value.trim();
-    const phone = $("setupPhone").value.trim();
-    if (email || phone) {
-      await api("/api/profile/sync", "POST", { email, phone }).catch(() => {});
-    }
     const r = await api("/api/google/auth-url");
     location.href = r.url;
   });
@@ -1208,7 +1271,7 @@ async function autoSyncGoogleData(announceVoice = false) {
       if (voice) await say("Aapke " + cachedContacts.length + " contacts sync ho gaye hain.");
     }
   } catch (e) {
-    $("googleOutput").textContent = "Tap Sync or open Sync Setup to link contacts.";
+    $("googleOutput").textContent = "Tap Sync Contacts to load your contacts.";
   }
 }
 
@@ -1217,24 +1280,23 @@ async function refreshGoogleStatus() {
     const s = await api("/api/google/status");
     if (s.email) $("setupEmail").value = s.email;
     if (s.phone) $("setupPhone").value = s.phone;
-    const badgeParts = [s.email, s.phone].filter(Boolean);
-    $("profileBadge").textContent = badgeParts.length ? badgeParts.join(" · ") : "Email & phone not set";
-    if (s.connected || s.onboarding_done) {
+    setupFinished = Boolean(s.connected || s.onboarding_done);
+    if (setupFinished) {
       $("googleState").textContent = s.connected ? "Synced" : "Saved";
+      closeSetupModal();
       if (s.connected && !autoSyncedOnce) {
         autoSyncedOnce = true;
         await autoSyncGoogleData(new URLSearchParams(location.search).get("google") === "connected");
       }
     } else {
       $("googleState").textContent = "Pending";
-      let closedThisSession = false;
-      try { closedThisSession = sessionStorage.getItem("jarvis_v5_modal_closed") === "1"; } catch (e) {}
-      if (!closedThisSession) openSetupModal();
+      openSetupModal();
     }
-  } catch (e) {}
+  } catch (e) {
+    openSetupModal();
+  }
 }
 
-$("modalGoogleSyncBtn").onclick = startGoogleSignIn;
 $("connectGoogle").onclick = startGoogleSignIn;
 
 $("fetchEmails").onclick = () => run(async () => {
