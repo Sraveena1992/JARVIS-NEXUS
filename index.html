@@ -199,6 +199,7 @@ header small{letter-spacing:1px;font-size:11px;color:#00dcff;font-weight:800;dis
       <button class="navbtn active" data-go="home">⌂ Command Center</button>
       <button class="navbtn" data-go="voiceDock">♩ Voice Mode</button>
       <button class="navbtn" data-go="chat">▣ AI Chat</button>
+      <button class="navbtn" data-go="tiersPanel">★ Plans &amp; Studio</button>
       <button class="navbtn" data-go="quickActionsPanel">⚡ Quick Apps</button>
       <button class="navbtn" data-go="researchPanel">◎ Web &amp; Research</button>
       <button class="navbtn" data-go="files">▱ Files &amp; Workspace</button>
@@ -225,7 +226,7 @@ header small{letter-spacing:1px;font-size:11px;color:#00dcff;font-weight:800;dis
         <span class="sr-only" id="voiceStatus">VOICE READY</span>
         <div aria-hidden="true" class="core-wrap"></div>
       </div>
-      <div class="hero-caption">✦ VOICE • AI CHAT • SEARCH • MAIL • CONTACTS • DOCS</div>
+      <div class="hero-caption">✦ VOICE • AI CHAT • SEARCH • MAIL • CONTACTS • DOCS • STUDIO</div>
     </section>
 
     <section class="panel reference-voice" id="voiceDock">
@@ -261,7 +262,7 @@ header small{letter-spacing:1px;font-size:11px;color:#00dcff;font-weight:800;dis
       <h2>◈ 2. AI CHAT &amp; LIVE TRANSCRIPT</h2>
       <div aria-live="polite" class="log" id="log"></div>
       <div class="bar">
-        <input id="message" maxlength="4000" placeholder="Type or speak: Sat Sri Akal, search AI news, play bhajan..."/>
+        <input id="message" maxlength="4000" placeholder="Type or speak: Sat Sri Akal, call name, search news, play bhajan..."/>
         <button class="primary" id="send" type="button">➤ SEND</button>
       </div>
       <div class="bar">
@@ -276,8 +277,26 @@ header small{letter-spacing:1px;font-size:11px;color:#00dcff;font-weight:800;dis
       </div>
     </section>
 
+    <section class="panel" id="proStudioPanel">
+      <h2>◈ 3. CREATION STUDIO (CODE · DATA · WEB · POSTERS)</h2>
+      <div class="bar">
+        <select aria-label="Creation tool" id="studioToolSelect">
+          <option value="poster_banner">🖼 Poster &amp; Banner Ideas / Studio</option>
+          <option value="coding">💻 Coding &amp; Math / Dev Help</option>
+          <option value="web_design">🎨 Web Design &amp; UI Layout</option>
+          <option value="data_analyst">📊 Data Analyst &amp; Insights</option>
+          <option value="deep_research">🔎 Deep Research (Advance/Pro)</option>
+        </select>
+      </div>
+      <textarea id="studioInput" placeholder="Poster/banner outline, basic code/math, website layout, or data analysis prompt..."></textarea>
+      <div class="bar">
+        <button class="primary" id="generateStudioBtn" type="button">⚡ Run Studio</button>
+      </div>
+      <div class="log" id="studioResultBox" style="margin-top:8px;height:155px"></div>
+    </section>
+
     <section class="panel" id="quickActionsPanel">
-      <h2>◈ 3. QUICK APPS &amp; WEB ACTIONS</h2>
+      <h2>◈ 4. QUICK APPS &amp; WEB ACTIONS</h2>
       <div class="actionbar">
         <button data-web="https://www.youtube.com/" data-label="YouTube" type="button"><span class="action-icon" aria-hidden="true">▶</span>YouTube</button>
         <button data-web="https://www.google.com/" data-label="Google" type="button"><span class="action-icon" aria-hidden="true">🌐</span>Google</button>
@@ -304,6 +323,22 @@ header small{letter-spacing:1px;font-size:11px;color:#00dcff;font-weight:800;dis
         <div><strong id="reminderCount">—</strong>Reminders</div>
         <div><strong id="aiSummary">—</strong>AI</div>
       </div>
+    </section>
+
+    <section class="panel" id="tiersPanel">
+      <h2>◈ Usage Tiers &amp; Privacy</h2>
+      <div class="bar">
+        <select aria-label="Select usage tier" id="tierSelect">
+          <option value="basic">Basic — Fast Voice, Code/Math, Posters &amp; Docs</option>
+          <option value="advance">Advance — Full Coding, Data, Web &amp; Studio</option>
+          <option value="pro">Pro — Deep Research &amp; Long Sessions</option>
+        </select>
+      </div>
+      <div class="bar">
+        <a href="/privacy" target="_blank" rel="noopener noreferrer">🔒 Privacy Policy</a>
+        <button id="deleteAccountBtn" type="button">🗑 Delete Account</button>
+      </div>
+      <small id="tierSummaryText">Basic active: Higher daily quota, fast voice in all languages, chat, basic code/math, poster outlines, tasks &amp; PDF/Word.</small>
     </section>
 
     <section class="panel" id="googlePanel">
@@ -669,11 +704,11 @@ function browserSpeechFallback(cleaned, lang, generation) {
     const u = new SpeechSynthesisUtterance(piece);
     u.lang = effectiveLang;
     u.voice = selected;
-    u.rate = effectiveLang === "pa-IN" ? 0.92 : 0.96;
+    u.rate = effectiveLang === "pa-IN" ? 0.92 : 0.98;
     u.pitch = 1.0;
     guardTimer = setTimeout(() => {
       if (generation === speechGeneration) next();
-    }, Math.max(3500, piece.length * 140));
+    }, Math.max(3200, piece.length * 130));
     u.onend = () => {
       clearTimeout(guardTimer);
       next();
@@ -775,7 +810,7 @@ async function say(text, speakOverride = null) {
         $("voiceHint").textContent = "Tap Start Listening to speak.";
         queueRelisten(200);
       }
-    }, Math.max(5000, cleaned.length * 140));
+    }, Math.max(4500, cleaned.length * 130));
     audio.onended = () => {
       finished = true;
       release();
@@ -1376,6 +1411,71 @@ $("fetchContacts").onclick = () => run(async () => {
   show("Synced " + cachedContacts.length + " contacts.");
 });
 
+const TIER_INFO = {
+  basic: "Basic active: Higher daily quota, fast voice in all languages, chat, basic code/math, poster outlines, tasks & PDF/Word.",
+  advance: "Advance active: Full coding, data analysis, web design & poster/banner studio.",
+  pro: "Pro active: Deep research, long sessions, maximum context & priority studio workflows.",
+};
+
+function applyTierUI() {
+  let savedTier = "basic";
+  try { savedTier = localStorage.getItem("jarvis_tier") || "basic"; } catch (e) {}
+  if ($("tierSelect")) $("tierSelect").value = savedTier;
+  if ($("tierSummaryText")) $("tierSummaryText").textContent = TIER_INFO[savedTier] || TIER_INFO.basic;
+  if ($("proStudioPanel")) $("proStudioPanel").classList.remove("hidden");
+}
+
+if ($("tierSelect")) {
+  $("tierSelect").onchange = () => {
+    const val = $("tierSelect").value;
+    try { localStorage.setItem("jarvis_tier", val); } catch (e) {}
+    applyTierUI();
+    show("Active tier: " + val.toUpperCase());
+  };
+}
+
+if ($("deleteAccountBtn")) {
+  $("deleteAccountBtn").onclick = () => run(async () => {
+    if (!confirm("Permanently delete your profile, chat history, tasks, reminders, and synced data?")) return;
+    await api("/api/account", "DELETE");
+    cachedContacts = [];
+    autoSyncedOnce = false;
+    setupFinished = false;
+    $("log").replaceChildren();
+    $("tasks").replaceChildren();
+    $("reminders").replaceChildren();
+    $("googleOutput").textContent = "Account and data deleted.";
+    show("Account and associated data deleted.");
+    openSetupModal();
+  });
+}
+
+if ($("generateStudioBtn")) {
+  $("generateStudioBtn").onclick = () => run(async () => {
+    const tier = $("tierSelect") ? $("tierSelect").value : "basic";
+    const tool = $("studioToolSelect").value;
+    const promptVal = $("studioInput").value.trim();
+    if (!promptVal) {
+      show("Please enter a prompt or details first.");
+      return;
+    }
+    $("generateStudioBtn").disabled = true;
+    $("studioResultBox").textContent = "Generating...";
+    try {
+      const res = await api("/api/studio", "POST", {
+        tool,
+        tier,
+        prompt: promptVal,
+        language: $("voiceLang") ? $("voiceLang").value : "auto",
+      });
+      $("studioResultBox").textContent = res.output;
+      show("Studio output ready (" + tool + ").");
+    } finally {
+      $("generateStudioBtn").disabled = false;
+    }
+  });
+}
+
 async function refreshTasks() {
   const rows = await api("/api/tasks");
   $("tasks").replaceChildren();
@@ -1456,6 +1556,7 @@ async function refresh() {
   try {
     const h = await fetch("/api/health").then(r => r.json());
     $("status").textContent = h.ai_configured ? "● " + h.ai_provider.toUpperCase() + " Ready" : "● AI Off";
+    applyTierUI();
     await Promise.all([refreshTasks(), refreshReminders(), refreshAudit(), refreshGoogleStatus()]);
     const history = await api("/api/history");
     $("log").replaceChildren();
