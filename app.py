@@ -1,4 +1,4 @@
-"""JARVIS NEXUS v5.0: Pure Punjabi (Gurmukhi & Roman), Reliable Voice & Contacts Dialer."""
+"""JARVIS NEXUS v5.0: Fast Multilingual Assistant, Studio Tiers, Privacy Page & Account Deletion."""
 import ast
 import asyncio
 import base64
@@ -112,7 +112,7 @@ def user_kv_set(request: Request, key: str, value: str):
     kv_set(target_key, value)
 
 
-def throttle(key, limit=90, window=60):
+def throttle(key, limit=120, window=60):
     t = time.monotonic()
     with _hit_lock:
         if len(_hits) > 10000:
@@ -130,11 +130,11 @@ def throttle(key, limit=90, window=60):
 def auth(request: Request):
     supplied = request.headers.get("X-Jarvis-Token", "").strip()
     if supplied and len(TOKEN) >= 32 and hmac.compare_digest(supplied, TOKEN):
-        throttle("auth:" + supplied[:12], 180)
+        throttle("auth:" + supplied[:12], 240)
         return True
     if PUBLIC_MODE:
         client_key = request.client.host if request.client else "pub"
-        throttle("pub:" + client_key, 180)
+        throttle("pub:" + client_key, 240)
         return True
     if len(TOKEN) < 32:
         raise HTTPException(503, "JARVIS_TOKEN must be configured (at least 32 characters)")
@@ -145,7 +145,7 @@ def auth(request: Request):
 async def secure(request: Request, call_next):
     if request.url.path.startswith("/api/"):
         try:
-            throttle("ip:" + (request.client.host if request.client else "ip:unknown"), 240)
+            throttle("ip:" + (request.client.host if request.client else "ip:unknown"), 300)
         except HTTPException as e:
             return JSONResponse({"detail": e.detail}, status_code=e.status_code)
 
@@ -207,6 +207,13 @@ class FileWriteRequest(BaseModel):
 class ProfileSyncRequest(BaseModel):
     email: str = Field(default="", max_length=160)
     phone: str = Field(default="", max_length=40)
+
+
+class StudioRequest(BaseModel):
+    tool: str = Field(pattern="^(coding|data_analyst|web_design|poster_banner|deep_research)$")
+    prompt: str = Field(min_length=2, max_length=12000)
+    language: str = "auto"
+    tier: str = Field(default="basic", pattern="^(basic|advance|pro)$")
 
 
 OPS = {
@@ -279,7 +286,7 @@ SYSTEM = (
     "Use everyday conversational bolchal. Never use stiff, translated, or bookish phrasing. "
     "Strictly follow [CONVERSATION LANGUAGE] and script. "
     "When language is Punjabi (Gurmukhi or Roman), speak pure Punjabi (theth Punjabi words like tuhada, main, daso, madad, kran, haan, ji, ki haal hai). NEVER use Hindi words like aapki, madad karne ke liye, taiyar baithi haan, hamesha. "
-    "Never pretend you placed or connected a live phone call yourself; if asked about a call, say you opened the dialer/contact or ask whom to call. "
+    "Never pretend you placed or connected a live phone call yourself; if asked about a call, say you opened the dialer or ask whom to call. "
     "Never use markdown, bullets, asterisks, emojis, or tags like [[SPEAK:...]] in replies. "
     "Always finish your sentence cleanly. Keep voice replies short (1 crisp sentence)."
 )
@@ -431,7 +438,7 @@ TTS_VOICES = {
 
 @app.post("/api/tts", dependencies=[Depends(auth)])
 async def tts(req: SpeechRequest):
-    throttle("tts:global", 90, 60)
+    throttle("tts:global", 120, 60)
     try:
         import edge_tts
     except ImportError as exc:
@@ -541,7 +548,7 @@ def document_sections(text):
 
 @app.post("/api/document", dependencies=[Depends(auth)])
 def generate_document(req: DocumentRequest):
-    throttle("document:global", 25, 60)
+    throttle("document:global", 35, 60)
     if req.format not in ("pdf", "docx"):
         raise HTTPException(400, "Choose pdf or docx")
     detailed_text = expand_detailed_content(req.title, req.content)
@@ -626,6 +633,70 @@ def generate_document(req: DocumentRequest):
         )
     except Exception as e:
         raise HTTPException(500, "Document generation failed. Check server logs and installed document dependencies.") from e
+
+
+@app.post("/api/studio", dependencies=[Depends(auth)])
+def run_studio(req: StudioRequest):
+    throttle("studio:global", 60, 60)
+    if req.tier == "basic" and req.tool == "deep_research":
+        raise HTTPException(402, "Deep Research is available on Advance and Pro tiers.")
+    prompts_map = {
+        "coding": (
+            "You are a helpful software engineer. For Basic tier, give clean code and clear explanation. "
+            "For Advance/Pro tiers, give production-grade architecture, full implementation, edge cases, and debugging steps."
+        ),
+        "data_analyst": (
+            "You are a practical data analyst. Summarize key metrics, trends, anomalies, SQL/Python steps, "
+            "and clear business recommendations."
+        ),
+        "web_design": (
+            "You are a UI/UX designer and frontend developer. Provide layout structure, color/typography ideas, "
+            "responsive mobile-first guidance, and clean HTML/CSS/JS or React snippets."
+        ),
+        "poster_banner": (
+            "You are a creative poster and banner specialist. For Basic tier, provide crisp headline/subtext ideas "
+            "and layout outlines. For Advance/Pro tiers, also provide visual composition, color palette, and detailed image prompts."
+        ),
+        "deep_research": (
+            "You are a thorough research analyst. Break down the topic clearly with key facts, trade-offs, "
+            "and practical next steps."
+        ),
+    }
+    user_msg = req.prompt.strip()
+    if req.language == "pa-IN":
+        user_msg += "\n\nRespond clearly in natural Gurmukhi Punjabi while keeping code/technical terms accurate."
+    elif req.language == "pa-Latn-IN":
+        user_msg += "\n\nRespond clearly in natural bolchal Punjabi (Roman script) while keeping code/technical terms accurate."
+    max_tok = 1600 if req.tier == "pro" else (1100 if req.tier == "advance" else 650)
+    result = call_llm(prompts_map[req.tool], user_msg, max_tokens=max_tok, temperature=0.25, timeout=16)
+    audit("studio." + req.tool, f"{req.tier} | {user_msg[:100]}")
+    return {"tool": req.tool, "tier": req.tier, "output": result}
+
+
+@app.delete("/api/account", dependencies=[Depends(auth)])
+def delete_account(request: Request):
+    sid = get_session_id(request)
+    keys_to_clear = [
+        "user_email",
+        "user_phone",
+        "onboarding_done",
+        "google_access_token",
+        "google_refresh_token",
+        "google_token_expires",
+        "google_account_email",
+    ]
+    with connect() as c:
+        if sid and sid != "default":
+            for k in keys_to_clear:
+                c.execute("DELETE FROM kv WHERE k=?", (f"u:{sid}:{k}",))
+        else:
+            for k in keys_to_clear:
+                c.execute("DELETE FROM kv WHERE k=?", (k,))
+        c.execute("DELETE FROM messages")
+        c.execute("DELETE FROM tasks")
+        c.execute("DELETE FROM reminders")
+        c.execute("DELETE FROM audit")
+    return {"ok": True, "deleted": True}
 
 
 @app.post("/api/profile/sync", dependencies=[Depends(auth)])
@@ -993,7 +1064,7 @@ def history():
 
 @app.post("/api/chat", dependencies=[Depends(auth)])
 def chat(q: Chat):
-    throttle("chat:global", 60, 60)
+    throttle("chat:global", 90, 60)
     msg = q.message.strip()
     if not msg:
         raise HTTPException(400, "Empty message")
@@ -1141,7 +1212,7 @@ class VideoLookup(BaseModel):
 
 @app.post("/api/video/lookup", dependencies=[Depends(auth)])
 def video_lookup(req: VideoLookup):
-    throttle("video:global", 35, 60)
+    throttle("video:global", 45, 60)
     try:
         from yt_dlp import YoutubeDL
     except ImportError as exc:
@@ -1189,6 +1260,43 @@ def assetlinks():
             "target": {"namespace": "android_app", "package_name": pkg, "sha256_cert_fingerprints": [fp]},
         }
     ])
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+def privacy_page():
+    return """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Privacy Policy — JARVIS-AI NEXUS</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#020914;color:#e6f7ff;max-width:820px;margin:auto;padding:24px;line-height:1.65}
+h1,h2{color:#38e8ff}
+.card{background:#061a30;border:1px solid #167a9e;border-radius:12px;padding:18px;margin-top:16px}
+</style>
+</head>
+<body>
+<h1>Privacy Policy — JARVIS-AI NEXUS</h1>
+<p><strong>Effective Date:</strong> December 2026 | <strong>Contact:</strong> sraveena08@gmail.com</p>
+<div class="card">
+<h2>1. Information We Collect</h2>
+<p>JARVIS-AI NEXUS stores optional profile contact details (email and phone number), chat messages, tasks, reminders, workspace notes, and—when explicitly authorized via Google OAuth—read-only Google Contacts and Gmail metadata.</p>
+</div>
+<div class="card">
+<h2>2. How Data Is Used</h2>
+<p>Data is used to provide voice/text assistant responses, look up contacts for phone dialing, manage tasks/reminders, and generate documents or studio drafts. We do not sell user data or Google user data to third parties or ad networks.</p>
+</div>
+<div class="card">
+<h2>3. Voice &amp; AI Processing</h2>
+<p>Voice input uses your browser/device speech recognition engine, and prompts are processed through configured AI services. Avoid speaking sensitive financial credentials or government IDs.</p>
+</div>
+<div class="card">
+<h2>4. Security &amp; Account Deletion</h2>
+<p>All traffic uses HTTPS encryption. You can permanently delete your profile, messages, tasks, reminders, and connected Google tokens anytime via <strong>Delete Account</strong> in the app or by writing to <strong>sraveena08@gmail.com</strong>.</p>
+</div>
+</body>
+</html>"""
 
 
 @app.get("/", response_class=HTMLResponse)
