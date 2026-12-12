@@ -538,15 +538,17 @@ function queueRelisten(delay = 180) {
 }
 
 function cleanTranscript(raw) {
-  return String(raw || "")
+  let s = String(raw || "")
     .replace(/\b(\S+)(?:\s+\1){1,}\b/gi, "$1")
     .replace(/\s+/g, " ")
     .trim();
+  s = s.replace(/^(?:ਜਰਵਸ|ਜਾਰਵਿਸ|ਜਾਰਵਿਨ|ਜਾਰਵੀ|jarvis)[,:\s-]*/i, "Jarvis ");
+  return s.trim();
 }
 
 function isLikelyMisheardWakeWord(transcript) {
   const t = cleanTranscript(transcript);
-  return /^(?:ਬਾਰਿਸ਼|बारिश|बारिश बारिश|ਬਾਰਿਸ਼ ਬਾਰਿਸ਼|jarvis|जार्विस|ਜਾਰਵਿਸ)$/i.test(t);
+  return /^(?:ਬਾਰਿਸ਼|बारिश|बारिश बारिश|ਬਾਰਿਸ਼ ਬਾਰਿਸ਼|jarvis|जार्विस|ਜਾਰਵਿਸ|ਜਰਵਸ|ਜਾਰਵਿਨ)$/i.test(t);
 }
 
 function spokenText(text) {
@@ -586,7 +588,7 @@ function chooseSpeechVoice(lang) {
   );
 }
 
-function speechChunks(text, max = 150) {
+function speechChunks(text, max = 140) {
   const sentences = text.match(/[^.!?।]+[.!?।]*/g) || [text];
   const chunks = [];
   let part = "";
@@ -630,40 +632,64 @@ function stopSpeech() {
 function browserSpeechFallback(cleaned, lang, generation) {
   if (!("speechSynthesis" in window)) {
     $("voiceStatus").textContent = "TEXT READY";
+    $("voiceHint").textContent = "Tap Start Listening to speak.";
     queueRelisten();
     return;
   }
-  const effectiveLang = lang === "pa-IN" && !chooseSpeechVoice("pa-IN") ? "hi-IN" : lang;
+  const hasNativePa = lang === "pa-IN" && Boolean(chooseSpeechVoice("pa-IN"));
+  const effectiveLang = lang === "pa-IN" && !hasNativePa ? "hi-IN" : lang;
   const selected = chooseSpeechVoice(effectiveLang);
   if (!selected) {
     $("voiceStatus").textContent = "TEXT READY";
+    $("voiceHint").textContent = "Tap Start Listening to speak.";
     queueRelisten();
     return;
   }
-  const chunks = speechChunks(cleaned, 150);
+  const chunks = speechChunks(cleaned, 140);
   let i = 0;
   let failed = false;
+  let guardTimer = null;
+
+  function finishTurn() {
+    clearTimeout(guardTimer);
+    if (generation !== speechGeneration) return;
+    $("voiceStatus").textContent = "VOICE READY";
+    $("voiceHint").textContent = "Tap Start Listening to speak.";
+    queueRelisten(200);
+  }
+
   function next() {
+    clearTimeout(guardTimer);
     if (failed || generation !== speechGeneration) return;
     if (i >= chunks.length) {
-      $("voiceStatus").textContent = "VOICE READY";
-      $("voiceHint").textContent = "Tap Start Listening to speak.";
-      queueRelisten();
+      finishTurn();
       return;
     }
-    const u = new SpeechSynthesisUtterance(chunks[i++]);
+    const piece = chunks[i++];
+    const u = new SpeechSynthesisUtterance(piece);
     u.lang = effectiveLang;
     u.voice = selected;
-    u.rate = effectiveLang === "pa-IN" ? 0.92 : 1.02;
+    u.rate = effectiveLang === "pa-IN" ? 0.92 : 0.96;
     u.pitch = 1.0;
-    u.onend = next;
+    guardTimer = setTimeout(() => {
+      if (generation === speechGeneration) next();
+    }, Math.max(3500, piece.length * 140));
+    u.onend = () => {
+      clearTimeout(guardTimer);
+      next();
+    };
     u.onerror = () => {
+      clearTimeout(guardTimer);
       if (failed) return;
       failed = true;
-      $("voiceStatus").textContent = "TEXT READY";
-      queueRelisten();
+      finishTurn();
     };
-    speechSynthesis.speak(u);
+    try {
+      speechSynthesis.speak(u);
+    } catch (e) {
+      failed = true;
+      finishTurn();
+    }
   }
   next();
 }
@@ -688,6 +714,7 @@ async function say(text, speakOverride = null) {
   const lang = speechLanguage(cleaned);
 
   if (lang === "pa-IN" && ("speechSynthesis" in window) && chooseSpeechVoice("pa-IN")) {
+    $("voiceHint").textContent = "JARVIS speaking...";
     browserSpeechFallback(cleaned, "pa-IN", generation);
     return;
   }
@@ -697,8 +724,10 @@ async function say(text, speakOverride = null) {
   let controller = null;
   let audio = null;
   let url = null;
+  let playGuard = null;
 
   function release() {
+    clearTimeout(playGuard);
     if (url) {
       URL.revokeObjectURL(url);
       url = null;
@@ -739,6 +768,14 @@ async function say(text, speakOverride = null) {
     audio = new Audio();
     audio.preload = "auto";
     neuralAudio = audio;
+    playGuard = setTimeout(() => {
+      if (!finished && generation === speechGeneration) {
+        finished = true;
+        release();
+        $("voiceHint").textContent = "Tap Start Listening to speak.";
+        queueRelisten(200);
+      }
+    }, Math.max(5000, cleaned.length * 140));
     audio.onended = () => {
       finished = true;
       release();
@@ -941,7 +978,7 @@ async function send(fromVoice = false) {
     const callMatch = m
       .toLowerCase()
       .replace(/^(?:hey[ ,]*)?jarvis[,: ]*/i, "")
-      .match(/^(?:please\s+)?(?:connect(?:\s+(?:a|the))?\s+call|call|phone|dial)\s+(?:to\s+)?(.+?)(?:\s+(?:karo|kro|kar\s+do|lgao|lagao))?$/i);
+      .match(/^(?:kindly\s+|please\s+)?(?:connect(?:\s+(?:a|the))?\s+call|call|phone|dial)\s+(?:to\s+)?(.+?)(?:\s+(?:karo|kro|kar\s+do|lgao|lagao))?$/i);
     if (callMatch) {
       const targetName = callMatch[1].trim();
       let matches = cachedContacts.filter(c =>
@@ -966,8 +1003,12 @@ async function send(fromVoice = false) {
           try {
             window.location.href = "tel:" + cleanPhone;
           } catch (e) {}
+          if (voice) await say("Opening dialer for " + c.name);
+        } else {
+          const msg = c.name + " ke contact mein phone number nahi hai.";
+          show(msg);
+          if (voice) await say(msg);
         }
-        if (voice) await say("Calling " + c.name);
       } else {
         const msg = targetName + " naam ka contact nahi mila.";
         show(msg);
@@ -983,9 +1024,9 @@ async function send(fromVoice = false) {
     const selectedLang = $("voiceLang").value;
     const promptMsg =
       selectedLang === "pa-IN"
-        ? m + " (Reply strictly in clear, natural Gurmukhi Punjabi.)"
+        ? m + " (Reply strictly in pure, natural Gurmukhi Punjabi. Never use Hindi words.)"
         : selectedLang === "pa-Latn-IN"
-        ? m + " (Reply in clear, natural Punjabi.)"
+        ? m + " (Reply strictly in pure, natural bolchal Punjabi in Roman script. Never use Hindi words like aapki or taiyar baithi haan.)"
         : m;
     const r = await api("/api/chat", "POST", { message: promptMsg, voice_mode: fromVoice, language: selectedLang });
     show(r.reply);
