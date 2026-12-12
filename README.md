@@ -1,55 +1,59 @@
-# JARVIS NEXUS — Voice-first AI assistant
+# ⚡JARVIS NEXUS v5.0 — Voice-first AI assistant
 
 A cyberpunk-styled, local-first Windows assistant with a browser dashboard, authenticated FastAPI endpoints, Hindi/English voice input (browser-dependent), local Ollama chat, safe allowlisted desktop launches, tasks, reminders and YouTube search/player integration.
 
 ![JARVIS NEXUS interface](reference-hero.webp)
 
-## Status and limitations
+<div align="center">
 
-**Prototype, not a hosted Anna AI app or a native mobile assistant.** The current backend is designed to run on Windows loopback (`127.0.0.1`). It must **not** be publicly deployed as-is. The mobile layout is web responsive, but mobile OS controls, background voice listening, contacts and remote Windows execution are not implemented. Browser speech recognition may require internet and permissions. YouTube autoplay may be blocked.
+# JARVIS-AI NEXUS v5.0
 
-## Quick start — Windows PowerShell
+**Multilingual Action-First AI Voice Assistant & Creation Studio**
 
-```powershell
-cd "C:\path\to\JARVIS-NEXUS"
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:JARVIS_TOKEN = [guid]::NewGuid().ToString('N')
-$env:JARVIS_AI_PROVIDER = 'ollama'
-$env:OLLAMA_MODEL = 'qwen2.5:1.5b'
-Set-Clipboard -Value $env:JARVIS_TOKEN
-.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
-```
+Talk naturally in **Punjabi (Gurmukhi & Roman)**, **Hindi**, **English**, and more — look up contacts, open the dialer, search the web or YouTube, generate PDF/Word docs, and create with AI.
 
-Open `http://127.0.0.1:8000`, click **Set access token**, paste with **Ctrl+V**. Do not copy other text between copying the token and pasting it. For local AI, install Ollama and pull `qwen2.5:1.5b` separately.
+[Live App](https://jarvis-nexus-jmar.onrender.com) • [Privacy Policy](https://jarvis-nexus-jmar.onrender.com/privacy) • [Web App Manifest](https://jarvis-nexus-jmar.onrender.com/manifest.webmanifest)
 
-## Test
+</div>
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install pytest httpx
-.\.venv\Scripts\python.exe -m pytest -q
-```
+---
 
-## Architecture
+## Why JARVIS-AI NEXUS?
 
-- `app.py` — FastAPI backend, token auth, SQLite tasks/history, allowlisted Windows commands, Ollama and video lookup.
-- `index.html` — responsive dashboard, browser voice, safe browser navigation.
-- `test_app.py` — backend unit tests; mocked Ollama and video metadata are **not live integrations**.
-- `MOBILE-ARCHITECTURE.md` — proposed native mobile/cloud roadmap, not shipped features.
-- `ANNA-REVIEW-CHECKLIST.md` — Anna AI OS publication blockers and listing draft.
+Standard chatbots only give text replies. **JARVIS-AI NEXUS** is built for speed, regional language comfort, and real-world action in one mobile-first interface:
 
-## Security boundaries
+* **True Multilingual Voice:** Switch seamlessly between **Punjabi (ਪੰਜਾਬੀ Gurmukhi & Roman)**, **Hindi (हिन्दी)**, **English (India, US, UK)**, **Bengali**, **Tamil**, **Telugu**, and **Urdu** with **Auto-Listen** support.
+* **Smart Contacts & Quick Dialer:** Sync your profile and Google Contacts to find names or phone numbers by voice and open the dialer immediately.
+* **Action-First Commands:** Play videos, bhajans, or paath on YouTube, search Google or Wikipedia, check recent Gmail inbox items, schedule reminders, and manage tasks.
+* **One-Click PDF & Word Export:** Turn any topic or live chat conversation into downloadable `.pdf` or `.docx` documents.
+* **Creation Studio:** Generate poster and banner text ideas/outlines, coding and math help, web design layouts, data analysis insights, and deep research drafts.
+* **Play Store Ready Privacy & Account Control:** HTTPS transport, HMAC-signed session cookies, rate limiting, a public `/privacy` page, and one-click **Delete Account** data removal.
 
-Bind only to `127.0.0.1`. Never expose this backend, its token, SQLite database, local workspace, or Ollama port to the public internet. Keep secrets out of Git. Desktop app launches are allowlisted and require confirmation. For cloud/Anna publishing, create a separate sandboxed, authenticated, HTTPS-hosted version without direct desktop control.
+---
 
-## Roadmap
+## Usage Tiers (Basic · Advance · Pro)
 
-- [x] Local FastAPI dashboard and auth
-- [x] Browser voice input and safe browser actions
-- [x] Deterministic local date/time shortcuts
-- [ ] Measured voice latency and browser-device regression testing
-- [ ] Production-grade multiuser cloud gateway and permissions
-- [ ] Native Android/iOS integrations
-- [ ] Anna Executa, UI Runtime packaging and review submission
+| Capability | Basic (Free Starter) | Advance (Creator & Builder) | Pro (Studio & Deep Work) |
+| :--- | :--- | :--- | :--- |
+| **Voice & Languages** | Fast multilingual voice (Punjabi, Hindi, English & more) + Auto-Listen | Priority low-latency responses & higher daily quota | Maximum priority compute & extended sessions |
+| **Chat, Code & Math** | Everyday AI chat, basic coding & math solver | Full-stack coding, architecture & debugging | Long multi-step reasoning & coding workflows |
+| **Creation Studio** | Poster & banner text ideas/outlines + basic web/data help | Complete poster/banner studio, responsive web design & data analyst | Deep research, campaign kits & maximum context |
+| **Daily Productivity** | Contacts dialer, YouTube/Google/Wikipedia search, Gmail inbox | Expanded tasks, projects & workspace notes | Custom assistant workflows & priority exports |
+| **Documents** | Instant PDF & Word (`.docx`) creation and chat export | Multi-section structured reports | Full deliverables & documentation |
 
-License: not selected. Add a LICENSE file only after choosing licensing terms.
+---
+
+## Project Structure
+
+```text
+jarvis-nexus/
+├── app.py                  # FastAPI backend (Chat, TTS, Studio, OAuth, Docs, Privacy, Account Delete)
+├── index.html              # Mobile-first command center UI, Web Speech & PWA logic
+├── manifest.webmanifest    # PWA / Android TWA manifest configuration
+├── jarvis-nexus-logo.png   # Brand emblem (header & splash)
+├── reference-hero.webp     # Command center hero banner
+├── icon-192.png            # App launcher icon (192x192)
+├── icon-512.png            # Play Store & splash icon (512x512)
+├── requirements.txt        # Python dependencies
+└── README.md               # Project documentation
+
