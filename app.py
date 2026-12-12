@@ -1,4 +1,4 @@
-"""JARVIS NEXUS v5.0: Fast Chat with Retry/Fallback, Email & Phone + Google Contacts Sync, Punjabi Ready."""
+"""JARVIS NEXUS v5.0: Pure Punjabi (Gurmukhi & Roman), Reliable Voice & Contacts Dialer."""
 import ast
 import asyncio
 import base64
@@ -277,12 +277,11 @@ def normalize_punjabi_speech(text: str) -> str:
 SYSTEM = (
     "You are JARVIS NEXUS v5.0, a fast, natural, warm human-like voice assistant. "
     "Use everyday conversational bolchal. Never use stiff, translated, or bookish phrasing. "
-    "Strictly follow [CONVERSATION LANGUAGE] and script. Never mix Hindi or English into Punjabi Gurmukhi replies. "
+    "Strictly follow [CONVERSATION LANGUAGE] and script. "
+    "When language is Punjabi (Gurmukhi or Roman), speak pure Punjabi (theth Punjabi words like tuhada, main, daso, madad, kran, haan, ji, ki haal hai). NEVER use Hindi words like aapki, madad karne ke liye, taiyar baithi haan, hamesha. "
+    "Never pretend you placed or connected a live phone call yourself; if asked about a call, say you opened the dialer/contact or ask whom to call. "
     "Never use markdown, bullets, asterisks, emojis, or tags like [[SPEAK:...]] in replies. "
-    "Always finish your sentence cleanly. "
-    "Warm feminine persona: in Hindi say kar sakti hoon, karungi, samajh gayi; "
-    "in Punjabi say ਕਰ ਸਕਦੀ ਹਾਂ, ਕਰਾਂਗੀ, ਸਮਝ ਗਈ. "
-    "Keep voice replies short (1 crisp sentence) for instant speech."
+    "Always finish your sentence cleanly. Keep voice replies short (1 crisp sentence)."
 )
 
 
@@ -387,11 +386,16 @@ def ai_reply(message, voice_mode=False, language="auto"):
         "te-IN": "Telugu",
         "pa-IN": (
             "simple, warm, everyday spoken Punjabi STRICTLY in Gurmukhi script "
-            "(examples: ਹਾਂਜੀ, ਮੈਂ ਤੁਹਾਨੂੰ ਸੁਣ ਰਹੀ ਹਾਂ। ਦੱਸੋ ਮੈਂ ਕੀ ਮਦਦ ਕਰਾਂ?, "
-            "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ ਜੀ, ਦੱਸੋ ਕਿੱਦਾਂ ਮਦਦ ਕਰਾਂ?, ਠੀਕ ਹੈ ਜੀ, ਸਮਝ ਗਈ। "
-            "Never use Hindi words or English words; keep sentences short and natural)"
+            "(examples: ਹਾਂਜੀ, ਮੈਂ ਤੁਹਾਡੀ ਮਦਦ ਲਈ ਹਾਜ਼ਰ ਹਾਂ। ਦੱਸੋ ਮੈਂ ਕੀ ਮਦਦ ਕਰਾਂ?, "
+            "ਮੇਰਾ ਨਾਮ ਜਾਰਵਿਸ ਨੇਕਸਸ ਹੈ। ਦੱਸੋ ਕਿੱਦਾਂ ਮਦਦ ਕਰਾਂ?, ਠੀਕ ਹੈ ਜੀ, ਸਮਝ ਗਈ। "
+            "Never use Hindi words like aapki or taiyar baithi haan)"
         ),
-        "pa-Latn-IN": "natural everyday bolchal Punjabi written ONLY in Roman (Latin) script, with authentic Punjabi words",
+        "pa-Latn-IN": (
+            "pure everyday spoken Punjabi written ONLY in Roman (Latin) script "
+            "(examples: Hanji, main tuhadi madad layi haazir haan. Daso main ki madad kran?, "
+            "Mera naam Jarvis Nexus hai, daso kiddan madad kran?, Theek hai ji, samajh gayi. "
+            "NEVER use Hindi words like aapki, karne ke liye, hamesha, taiyar baithi haan)"
+        ),
         "ur-PK": "Urdu",
     }
     selected = language_names.get(language, "the language of the question")
@@ -403,9 +407,9 @@ def ai_reply(message, voice_mode=False, language="auto"):
     )
     if voice_mode:
         prompt_text += (
-            "\n[VOICE RESPONSE: 1 short, complete, natural spoken sentence (max 15 words). Plain text only.]"
+            "\n[VOICE RESPONSE: 1 short, complete, natural spoken sentence (max 14 words). Plain text only.]"
         )
-    max_tokens = (55 if language == "pa-IN" else 70) if voice_mode else (180 if language == "pa-IN" else 240)
+    max_tokens = (55 if language in ("pa-IN", "pa-Latn-IN") else 70) if voice_mode else (180 if language in ("pa-IN", "pa-Latn-IN") else 240)
     answer = call_llm(SYSTEM, prompt_text, max_tokens=max_tokens, temperature=0.15, timeout=14)
     cleaned = clean_reply_text(answer, language)
     speak_str = normalize_punjabi_speech(cleaned) if language == "pa-IN" else cleaned
@@ -1016,7 +1020,9 @@ def chat(q: Chat):
     except HTTPException as e:
         if e.status_code in (502, 503, 504):
             if q.language == "pa-IN":
-                reply = "ਹਾਂਜੀ, ਮੈਂ ਤੁਹਾਨੂੰ ਸੁਣ ਰਹੀ ਹਾਂ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਦੱਸੋ।"
+                reply = "ਹਾਂਜੀ, ਮੈਂ ਤੁਹਾਡੀ ਮਦਦ ਲਈ ਹਾਜ਼ਰ ਹਾਂ। ਕਿਰਪਾ ਕਰਕੇ ਥੋੜ੍ਹੀ ਦੇਰ ਬਾਅਦ ਦੁਬਾਰਾ ਦੱਸੋ।"
+            elif q.language == "pa-Latn-IN":
+                reply = "Hanji, main tuhadi madad layi haazir haan. Kirpa karke thodi der baad dobara daso."
             elif q.language == "hi-IN":
                 reply = "Haanji, main sun rahi hoon. Kripya thodi der baad dobara bolein."
             else:
